@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
 import 'firebase_options.dart';
+import 'services/auth_service.dart';
 import 'utils/app_logger.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
@@ -20,8 +21,10 @@ Future<void> main() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      AuthService.markFirebaseInitialized(true);
       AppLogger.info('Main', 'Firebase initialized successfully');
     } catch (error, stackTrace) {
+      AuthService.markFirebaseInitialized(false);
       AppLogger.warn(
         'Main',
         'Firebase initialization failed; continuing in guest/offline mode',
@@ -30,6 +33,7 @@ Future<void> main() async {
       AppLogger.debug('Main', 'Firebase init trace: $stackTrace');
     }
   } else {
+    AuthService.markFirebaseInitialized(false);
     AppLogger.info(
       'Main',
       'Firebase config omitted; starting in guest/local mode',

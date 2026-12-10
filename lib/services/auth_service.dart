@@ -15,7 +15,14 @@ class AuthService {
   final FirebaseAuth? _authOverride;
   final FirebaseFirestore? _firestoreOverride;
 
-  static bool get isFirebaseAvailable => Firebase.apps.isNotEmpty;
+  static bool _firebaseInitialized = false;
+
+  static void markFirebaseInitialized(bool initialized) {
+    _firebaseInitialized = initialized;
+  }
+
+  static bool get isFirebaseAvailable =>
+      _firebaseInitialized && Firebase.apps.isNotEmpty;
 
   static User? get currentUserOrNull {
     if (!isFirebaseAvailable) {
