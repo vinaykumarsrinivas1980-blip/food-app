@@ -5,6 +5,9 @@ const externalUrl = process.env.APP_URL;
 /** @type {import('e2e').E2EConfig} */
 export default {
   tests: 'tests/e2e/**/*.e2e.js',
+  timeout: 120_000,
+  actionTimeout: 30_000,
+  assertionTimeout: process.env.CI ? 15_000 : 5_000,
   targets: [
     {
       name: 'web',
