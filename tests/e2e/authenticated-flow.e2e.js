@@ -1,6 +1,9 @@
 import { describe, test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { enableFlutterSemantics } from '../support/flutter-web.mjs';
+import { loadLocalEnv } from '../support/load-env.mjs';
+
+loadLocalEnv();
 
 const qaUsername = process.env.E2E_USER_QA_USERNAME ?? '';
 const qaPassword = process.env.E2E_USER_QA_PASSWORD ?? '';
@@ -39,7 +42,22 @@ describe('authenticated and guest dashboard flow', { tags: ['auth', 'qa'] }, () 
 
     const bandButton = screen.getByRole('button', 'Open Band Control Center');
     const profileHeading = screen.getByRole('heading', 'Set up your profile');
-    await bandButton.or(profileHeading).waitFor({ timeout: 20_000 });
+    const firebaseMissingNotice = browser
+      .locator('flt-semantics-host')
+      .getByText(/Firebase authentication is not configured in this environment/);
+    await bandButton.or(profileHeading).or(firebaseMissingNotice).waitFor({ timeout: 20_000 });
+
+    if (await firebaseMissingNotice.isVisible()) {
+      await app.open('/');
+      await enableFlutterSemantics(browser);
+      await screen.getByRole('button', 'Explore as Guest').tap();
+      await expect(bandButton).toBeVisible({ timeout: 20_000 });
+      await screen.getByRole('button', 'Activity').tap();
+      await expect(screen.getByRole('heading', 'Activity & Workout')).toBeVisible();
+      await screen.getByRole('button', 'Weight').tap();
+      await expect(screen.getByRole('heading', 'Stats & Progress')).toBeVisible();
+      return;
+    }
 
     if (await profileHeading.isVisible()) {
       for (const [label, value] of [

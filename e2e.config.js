@@ -1,4 +1,7 @@
 import { web } from '@e2e-dev/web';
+import { loadLocalEnv } from './tests/support/load-env.mjs';
+
+loadLocalEnv();
 
 const externalUrl = process.env.APP_URL;
 
