@@ -9,7 +9,11 @@ import { createApp } from "../server.js";
 
 async function startTestServer(options = {}) {
   const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), "health-uploads-"));
-  const app = createApp({ uploadDir, ...options });
+  const app = createApp({
+    uploadDir,
+    env: { LOG_LEVEL: "silent", ...options.env },
+    fetchImpl: options.fetchImpl,
+  });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
@@ -24,7 +28,7 @@ async function startTestServer(options = {}) {
   };
 }
 
-test("GET /, /health, and /metrics report service health and telemetry", async () => {
+test("GET /, /health, and /metrics report service health, security headers, and telemetry", async () => {
   const srv = await startTestServer({
     env: { ROBOFLOW_API_KEY: "rf_test_key" },
   });
@@ -32,6 +36,7 @@ test("GET /, /health, and /metrics report service health and telemetry", async (
     const rootRes = await fetch(`${srv.baseUrl}/`);
     assert.equal(rootRes.status, 200);
     assert.equal(rootRes.headers.get("access-control-allow-origin"), "*");
+    assert.equal(rootRes.headers.get("x-content-type-options"), "nosniff");
     const rootJson = await rootRes.json();
     assert.equal(rootJson.status, "healthy");
     assert.equal(rootJson.configured.roboflow, true);
@@ -78,6 +83,31 @@ test("POST /analyze-meal returns 400 when no image is uploaded", async () => {
   }
 });
 
+test("POST /analyze-meal rejects unsupported MIME types via Zod validation", async () => {
+  const srv = await startTestServer({
+    env: { ROBOFLOW_API_KEY: "rf_test_key" },
+  });
+  try {
+    const form = new FormData();
+    form.append(
+      "image",
+      new Blob([Buffer.from("<script>alert(1)</script>")], { type: "text/html" }),
+      "payload.html"
+    );
+    const res = await fetch(`${srv.baseUrl}/analyze-meal`, {
+      method: "POST",
+      body: form,
+    });
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.match(body.error, /Unsupported image MIME type/);
+    assert.equal(fs.readdirSync(srv.uploadDir).length, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
 test("POST /analyze-meal returns parsed nutrition items and cleans up temp upload", async () => {
   const srv = await startTestServer({
     env: { ROBOFLOW_API_KEY: "rf_test_key" },
@@ -113,6 +143,51 @@ test("POST /analyze-meal returns parsed nutrition items and cleans up temp uploa
     assert.equal(body.items.length, 1);
     assert.equal(body.items[0].name, "Masala Dosa");
     assert.equal(fs.readdirSync(srv.uploadDir).length, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("POST /analyze-meal handles non-food and malformed Roboflow payloads", async () => {
+  let mode = "nonfood";
+  const srv = await startTestServer({
+    env: { ROBOFLOW_API_KEY: "rf_test_key" },
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          outputs: [
+            mode === "nonfood"
+              ? { is_food: false, items: [] }
+              : { json_parse_error: true },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      ),
+  });
+
+  try {
+    const form1 = new FormData();
+    form1.append("image", new Blob([Buffer.from([1, 2])], { type: "image/png" }), "logo.png");
+    const nonFoodRes = await fetch(`${srv.baseUrl}/analyze-meal`, {
+      method: "POST",
+      body: form1,
+    });
+    assert.equal(nonFoodRes.status, 200);
+    const nonFoodBody = await nonFoodRes.json();
+    assert.equal(nonFoodBody.success, false);
+    assert.equal(nonFoodBody.is_food, false);
+
+    mode = "malformed";
+    const form2 = new FormData();
+    form2.append("image", new Blob([Buffer.from([1, 2])], { type: "image/png" }), "bad.png");
+    const badRes = await fetch(`${srv.baseUrl}/analyze-meal`, {
+      method: "POST",
+      body: form2,
+    });
+    assert.equal(badRes.status, 200);
+    const badBody = await badRes.json();
+    assert.equal(badBody.success, false);
+    assert.match(badBody.error, /could not be parsed/);
   } finally {
     await srv.close();
   }

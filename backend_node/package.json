@@ -7,12 +7,17 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "lint": "npx --no-install eslint server.js test",
+    "audit:deps": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "multer": "^1.4.5-lts.1"
+    "helmet": "^9.0.0",
+    "multer": "^1.4.5-lts.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
   }
 }

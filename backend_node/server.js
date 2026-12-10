@@ -1,7 +1,10 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import multer from "multer";
 import dotenv from "dotenv";
+import pino from "pino";
+import { z } from "zod";
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
@@ -10,23 +13,47 @@ dotenv.config();
 
 const DEFAULT_WORKSPACE_NAME = "vinays-workspace-qo2yi";
 const DEFAULT_WORKFLOW_ID = "indian-meal-nutrition-json-analyzer-1785338666664";
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/octet-stream",
+]);
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  ROBOFLOW_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  ROBOFLOW_WORKSPACE: z.string().min(1).default(DEFAULT_WORKSPACE_NAME),
+  ROBOFLOW_WORKFLOW_ID: z.string().min(1).default(DEFAULT_WORKFLOW_ID),
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
+    .default("info"),
+});
+
+const uploadedFileSchema = z.object({
+  path: z.string().min(1),
+  size: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+  mimetype: z
+    .string()
+    .refine((mime) => ALLOWED_IMAGE_MIME_TYPES.has(mime.toLowerCase()), {
+      message: "Unsupported image MIME type.",
+    }),
+});
+
+export const logger = pino({
+  name: "indian-meal-nutrition-backend",
+  level: process.env.LOG_LEVEL || "info",
+});
 
 export function logEvent(level, message, meta = {}) {
-  const entry = {
-    ts: new Date().toISOString(),
-    level,
-    service: "indian-meal-nutrition-backend",
-    message,
-    ...meta,
-  };
-  const line = JSON.stringify(entry);
-  if (level === "error") {
-    console.error(line);
-  } else if (level === "warn") {
-    console.warn(line);
-  } else {
-    console.log(line);
-  }
+  const fn = typeof logger[level] === "function" ? logger[level].bind(logger) : logger.info.bind(logger);
+  fn(meta, message);
 }
 
 export async function runDirectGeminiVision(
@@ -155,10 +182,11 @@ export function createApp({
   uploadDir = "uploads/",
   env = process.env,
 } = {}) {
+  const parsedEnv = envSchema.parse(env);
   const app = express();
   const startedAt = Date.now();
-  const workspaceName = env.ROBOFLOW_WORKSPACE || DEFAULT_WORKSPACE_NAME;
-  const workflowId = env.ROBOFLOW_WORKFLOW_ID || DEFAULT_WORKFLOW_ID;
+  const workspaceName = parsedEnv.ROBOFLOW_WORKSPACE;
+  const workflowId = parsedEnv.ROBOFLOW_WORKFLOW_ID;
 
   const metrics = {
     requestsTotal: 0,
@@ -172,6 +200,7 @@ export function createApp({
     fs.mkdirSync(uploadDir, { recursive: true });
   }
 
+  app.use(helmet({ crossOriginResourcePolicy: false }));
   // Enable full CORS for web browser clients (Flutter web on Edge/Chrome)
   app.use(cors({ origin: "*" }));
   app.use(express.json({ limit: "2mb" }));
@@ -191,7 +220,7 @@ export function createApp({
 
   const upload = multer({
     dest: uploadDir,
-    limits: { fileSize: 10 * 1024 * 1024 },
+    limits: { fileSize: MAX_UPLOAD_BYTES },
   });
 
   const healthPayload = () => ({
@@ -201,8 +230,8 @@ export function createApp({
     workflow_id: workflowId,
     uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
     configured: {
-      roboflow: Boolean(env.ROBOFLOW_API_KEY),
-      geminiFallback: Boolean(env.GEMINI_API_KEY),
+      roboflow: Boolean(parsedEnv.ROBOFLOW_API_KEY),
+      geminiFallback: Boolean(parsedEnv.GEMINI_API_KEY),
     },
   });
 
@@ -224,7 +253,7 @@ export function createApp({
   app.post("/analyze-meal", upload.any(), async (req, res) => {
     metrics.analyzeMealTotal += 1;
 
-    if (!env.ROBOFLOW_API_KEY) {
+    if (!parsedEnv.ROBOFLOW_API_KEY) {
       metrics.analyzeMealErrors += 1;
       return res.status(500).json({
         success: false,
@@ -236,6 +265,18 @@ export function createApp({
     if (!uploadedFile) {
       metrics.analyzeMealErrors += 1;
       return res.status(400).json({ success: false, error: "No image uploaded" });
+    }
+
+    const validatedFile = uploadedFileSchema.safeParse(uploadedFile);
+    if (!validatedFile.success) {
+      metrics.analyzeMealErrors += 1;
+      if (fs.existsSync(uploadedFile.path)) {
+        fs.unlinkSync(uploadedFile.path);
+      }
+      return res.status(400).json({
+        success: false,
+        error: validatedFile.error.issues[0]?.message || "Invalid uploaded file.",
+      });
     }
 
     try {
@@ -250,7 +291,7 @@ export function createApp({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            api_key: env.ROBOFLOW_API_KEY,
+            api_key: parsedEnv.ROBOFLOW_API_KEY,
             inputs: {
               image: {
                 type: "base64",
@@ -268,9 +309,9 @@ export function createApp({
           status: response.status,
         });
 
-        if (env.GEMINI_API_KEY) {
+        if (parsedEnv.GEMINI_API_KEY) {
           const directResult = await runDirectGeminiVision(base64Image, {
-            apiKey: env.GEMINI_API_KEY,
+            apiKey: parsedEnv.GEMINI_API_KEY,
             fetchImpl,
           });
           if (directResult && directResult.success) {
