@@ -1,13 +1,73 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+
 import '../data/food_catalog_seed.dart';
 import '../models/food_item.dart';
+import '../utils/app_logger.dart';
 
 class FoodCatalogService {
   FoodCatalogService({List<FoodItem>? catalog})
-    : _catalog = List<FoodItem>.unmodifiable(catalog ?? foodCatalogSeed);
+    : _catalog = List<FoodItem>.from(catalog ?? foodCatalogSeed),
+      _usesDefaultSeed = catalog == null;
 
   final List<FoodItem> _catalog;
+  final bool _usesDefaultSeed;
+  static List<FoodItem>? _extendedCache;
+  static Future<void>? _extendedLoadFuture;
+  bool _extendedMerged = false;
 
-  List<FoodItem> get foods => _catalog;
+  /// Loads the extended CSV-derived JSON catalog asset once and merges it into this service.
+  Future<void> loadExtendedCatalog() async {
+    if (!_usesDefaultSeed || _extendedMerged) {
+      return;
+    }
+
+    if (_extendedCache == null) {
+      _extendedLoadFuture ??= _readExtendedAsset();
+      await _extendedLoadFuture;
+    }
+
+    final extended = _extendedCache;
+    if (extended != null && extended.isNotEmpty) {
+      final existingIds = _catalog.map((item) => item.id).toSet();
+      for (final item in extended) {
+        if (existingIds.add(item.id)) {
+          _catalog.add(item);
+        }
+      }
+      _extendedMerged = true;
+    }
+  }
+
+  static Future<void> _readExtendedAsset() async {
+    try {
+      final raw = await rootBundle.loadString(
+        'assets/data/food_catalog_extended.json',
+      );
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        _extendedCache = decoded
+            .whereType<Map>()
+            .map((entry) => FoodItem.fromMap(Map<String, dynamic>.from(entry)))
+            .toList(growable: false);
+        AppLogger.info(
+          'FoodCatalogService',
+          'Loaded extended JSON food catalog',
+          context: {'count': _extendedCache!.length},
+        );
+      }
+    } catch (error) {
+      AppLogger.warn(
+        'FoodCatalogService',
+        'Extended food catalog asset unavailable; using curated core catalog',
+        error: error,
+      );
+      _extendedCache = const [];
+    }
+  }
+
+  List<FoodItem> get foods => List<FoodItem>.unmodifiable(_catalog);
 
   int get totalFoods => _catalog.length;
 
