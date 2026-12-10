@@ -5,6 +5,10 @@ const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
 
 export default defineConfig({
   testDir: './tests/playwright',
+  timeout: process.env.CI ? 60_000 : 30_000,
+  expect: {
+    timeout: process.env.CI ? 15_000 : 5_000,
+  },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -14,6 +18,19 @@ export default defineConfig({
     baseURL: appUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    ...(process.platform === 'linux'
+      ? {
+          launchOptions: {
+            args: [
+              '--disable-gpu-sandbox',
+              '--use-gl=angle',
+              '--use-angle=swiftshader',
+              '--enable-webgl',
+              '--ignore-gpu-blocklist',
+            ],
+          },
+        }
+      : {}),
   },
   projects: [
     {
