@@ -4,18 +4,28 @@ import { enableFlutterSemantics } from '../support/flutter-web.mjs';
 const qaEmail = process.env.TEST_USER_EMAIL ?? '';
 const qaPassword = process.env.TEST_USER_PASSWORD ?? '';
 
-test.describe('Authenticated Firebase QA Flow', () => {
-  test('signs in with QA credentials and verifies authenticated dashboard tabs', async ({
+test.describe('Authenticated & Guest Dashboard Flow', () => {
+  test('verifies sign-in flow when QA credentials are provided, or guest fallback otherwise', async ({
     page,
   }) => {
-    test.skip(
-      !qaEmail || !qaPassword,
-      'Set TEST_USER_EMAIL and TEST_USER_PASSWORD to run authenticated QA tests.',
-    );
-
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await enableFlutterSemantics(page);
+
+    if (!qaEmail || !qaPassword) {
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(page.getByText('Welcome back')).toBeVisible();
+      await page.getByRole('button', { name: 'Explore as Guest' }).or(
+        page.getByRole('button', { name: 'Sign in' }),
+      ).first().waitFor();
+      await page.goto('/');
+      await enableFlutterSemantics(page);
+      await page.getByRole('button', { name: 'Explore as Guest' }).click();
+      await expect(
+        page.getByRole('button', { name: 'Open Band Control Center' }),
+      ).toBeVisible();
+      return;
+    }
 
     await page.getByRole('button', { name: 'Continue' }).click();
 

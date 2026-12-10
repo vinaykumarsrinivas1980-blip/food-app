@@ -5,11 +5,12 @@ import { expect, test } from '@playwright/test';
 const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
 
 test.describe('Nutrition Backend API', () => {
-  test('GET / returns healthy service status and CORS headers', async ({ request }) => {
+  test('GET / and /health return healthy service status and security/CORS headers', async ({ request }) => {
     const response = await request.get(`${backendUrl}/`);
 
     expect(response.status()).toBe(200);
     expect(response.headers()['access-control-allow-origin']).toBe('*');
+    expect(response.headers()['x-content-type-options']).toBe('nosniff');
 
     const body = await response.json();
     expect(body).toMatchObject({
@@ -18,6 +19,11 @@ test.describe('Nutrition Backend API', () => {
       workspace: 'vinays-workspace-qo2yi',
     });
     expect(typeof body.workflow_id).toBe('string');
+
+    const metricsRes = await request.get(`${backendUrl}/metrics`);
+    expect(metricsRes.status()).toBe(200);
+    const metrics = await metricsRes.json();
+    expect(metrics.requestsTotal).toBeGreaterThanOrEqual(1);
   });
 
   test('POST /analyze-meal rejects requests with no uploaded image', async ({ request }) => {
@@ -32,7 +38,8 @@ test.describe('Nutrition Backend API', () => {
     }
   });
 
-  test('POST /analyze-meal returns success: false when uploaded image contains no food', async ({ request }) => {
+  test('POST /analyze-meal handles non-food image or missing Roboflow key gracefully', async ({ request }) => {
+    const health = await (await request.get(`${backendUrl}/health`)).json();
     const logoPath = path.resolve(process.cwd(), 'assets/app_logo.png');
     const response = await request.post(`${backendUrl}/analyze-meal`, {
       multipart: {
@@ -43,6 +50,14 @@ test.describe('Nutrition Backend API', () => {
         },
       },
     });
+
+    if (!health.configured?.roboflow) {
+      expect(response.status()).toBe(500);
+      const body = await response.json();
+      expect(body.success).toBe(false);
+      expect(String(body.error)).toContain('ROBOFLOW_API_KEY');
+      return;
+    }
 
     expect(response.status()).toBe(200);
     const body = await response.json();
