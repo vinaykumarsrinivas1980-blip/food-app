@@ -19,4 +19,5 @@ export async function enableFlutterSemantics(target) {
       placeholder.click();
     }
   });
+  await target.locator('flt-semantics-host').waitFor({ state: 'attached' });
 }

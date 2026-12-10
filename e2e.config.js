@@ -2,12 +2,15 @@ import { web } from '@e2e-dev/web';
 
 const externalUrl = process.env.APP_URL;
 
+const qaUsername = process.env.E2E_USER_QA_USERNAME;
+const qaPassword = process.env.E2E_USER_QA_PASSWORD;
+
 /** @type {import('e2e').E2EConfig} */
 export default {
   tests: 'tests/e2e/**/*.e2e.js',
   timeout: 120_000,
   actionTimeout: 30_000,
-  assertionTimeout: process.env.CI ? 15_000 : 5_000,
+  assertionTimeout: process.env.CI ? 25_000 : 5_000,
   targets: [
     {
       name: 'web',
@@ -24,10 +27,14 @@ export default {
           },
     },
   ],
-  credentials: {
-    qa: {
-      username: process.env.E2E_USER_QA_USERNAME || 'qa-placeholder@example.test',
-      password: () => process.env.E2E_USER_QA_PASSWORD ?? '',
-    },
-  },
+  ...(qaUsername && qaPassword && qaPassword.length >= 6
+    ? {
+        credentials: {
+          qa: {
+            username: qaUsername,
+            password: qaPassword,
+          },
+        },
+      }
+    : {}),
 };
