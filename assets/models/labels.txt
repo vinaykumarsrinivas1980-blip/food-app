@@ -1,0 +1,14 @@
+Curd
+Daal
+Rice
+Roti
+Salad
+Sweet
+biryani
+chutney
+dry-curry
+idli
+poori
+sambhar
+vada
+wet-curry

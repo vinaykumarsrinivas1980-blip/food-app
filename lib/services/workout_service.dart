@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_logger.dart';
+
 class WorkoutSession {
   const WorkoutSession({required this.startTime, required this.durationMinutes});
 
@@ -62,7 +64,7 @@ class WorkoutService {
   final StreamController<WorkoutSummary> _controller =
       StreamController<WorkoutSummary>.broadcast();
 
-  bool _isStarted = false;
+  Future<void>? _startFuture;
   List<WorkoutSession> _sessions = [];
   DateTime? _activeStart;
   Timer? _ticker;
@@ -77,9 +79,10 @@ class WorkoutService {
     if (_activeStart != null) {
       return;
     }
-    _activeStart = DateTime.now();
+    final startTime = DateTime.now();
+    _activeStart = startTime;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeStartKey, _activeStart!.toIso8601String());
+    await prefs.setString(_activeStartKey, startTime.toIso8601String());
     _startTicker();
     _emitSummary(DateTime.now());
   }
@@ -105,11 +108,11 @@ class WorkoutService {
     _emitSummary(now);
   }
 
-  Future<void> _ensureStarted() async {
-    if (_isStarted) {
-      return;
-    }
-    _isStarted = true;
+  Future<void> _ensureStarted() {
+    return _startFuture ??= _loadInitialState();
+  }
+
+  Future<void> _loadInitialState() async {
     final prefs = await SharedPreferences.getInstance();
     _sessions = _loadSessions(prefs.getString(_sessionsKey));
     final activeRaw = prefs.getString(_activeStartKey);
@@ -197,7 +200,8 @@ class WorkoutService {
           .map(WorkoutSession.fromJson)
           .whereType<WorkoutSession>()
           .toList();
-    } catch (_) {
+    } catch (error) {
+      AppLogger.warn('WorkoutService', 'Failed to decode workout sessions', error: error);
       return [];
     }
   }

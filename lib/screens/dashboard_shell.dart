@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../app_routes.dart';
-import '../services/auth_service.dart';
 import '../services/dashboard_tab_controller.dart';
 import '../services/esp32_health_band_service.dart';
 import '../services/steps_service.dart';
@@ -12,6 +10,8 @@ import 'food_scanner_screen.dart';
 import 'home_screen.dart';
 import 'stats_screen.dart';
 import 'wellness_screen.dart';
+import '../widgets/calz_ai_coach_sheet.dart';
+import '../widgets/calz_mascot_widget.dart';
 
 class DashboardShell extends StatefulWidget {
   const DashboardShell({super.key, this.initialIndex = 0});
@@ -24,7 +24,6 @@ class DashboardShell extends StatefulWidget {
 
 class _DashboardShellState extends State<DashboardShell>
     with WidgetsBindingObserver {
-  final AuthService _authService = AuthService();
   StreamSubscription<HealthBandData>? _bandSub;
   bool? _lastConnectionState;
 
@@ -103,70 +102,6 @@ class _DashboardShellState extends State<DashboardShell>
     }
   }
 
-  Future<void> _signOut() async {
-    await _authService.signOut();
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.splash, (route) => false);
-  }
-
-  void _showSettingsSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline_rounded),
-                  title: const Text('About'),
-                  subtitle: const Text('Health Tracker app information'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    showDialog<void>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('About Health Tracker'),
-                        content: const Text(
-                          'Health Tracker helps you stay on top of your goals, '
-                          'daily activity, and progress.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(),
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.logout_rounded),
-                  title: const Text('Logout'),
-                  subtitle: const Text('Sign out of this account'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    _signOut();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -179,6 +114,30 @@ class _DashboardShellState extends State<DashboardShell>
         return Scaffold(
           backgroundColor: const Color(0xFFF4F1EC),
           body: IndexedStack(index: safeIndex, children: _tabs),
+          floatingActionButton: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: FloatingActionButton.extended(
+              heroTag: 'shell_arti_ai_fab',
+              onPressed: () => CalzAICoachSheet.show(context),
+              backgroundColor: const Color(0xFFFF7A59),
+              elevation: 8,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              icon: const SizedBox(
+                width: 28,
+                height: 28,
+                child: CalzMascotWidget(size: 28, showBadge: false),
+              ),
+              label: const Text(
+                'Ask ARTI AI',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           bottomNavigationBar: DashboardNavigationBar(
             currentIndex: safeIndex,
             onHomeTap: () => DashboardTabController.setIndex(0),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
 import '../services/auth_service.dart';
+import '../utils/error_formatter.dart';
 import '../widgets/auth_background.dart';
 import '../widgets/auth_social_button.dart';
 
@@ -41,6 +42,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
+    if (!_agreeToPolicy) {
+      _showSnackBar('Please agree to the processing of Personal data to continue.');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -77,6 +83,60 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final user = await _authService.signInWithGoogle();
+      if (!mounted) return;
+      if (user == null) {
+        _showSnackBar('Unable to sign in with Google right now.');
+        return;
+      }
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.splash, (route) => false);
+    } catch (error) {
+      if (!mounted) return;
+      _showSnackBar(_formatError(error));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _onFacebookTap() {
+    _showSnackBar(
+      'Facebook sign-in is not configured yet. Please use Google, email, or Guest Preview.',
+    );
+  }
+
+  void _showPrivacyDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Personal Data Processing'),
+        content: const Text(
+          'Your account email and profile metrics are stored securely in Firebase '
+          'to sync your health goals. Meal logs, hydration entries, and step history '
+          'are stored on your device. Meal photos sent for AI analysis are processed '
+          'temporarily and not retained on the proxy server.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -84,7 +144,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   String _formatError(Object error) {
-    return error.toString().replaceFirst('Exception: ', '');
+    return ErrorFormatter.toUserMessage(
+      error,
+      context: 'SignUpScreen',
+      fallback: 'Unable to create account. Please try again.',
+    );
   }
 
   InputDecoration _inputDecoration(String label) {
@@ -139,10 +203,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               const Text(
                                 'Get Started',
@@ -215,23 +282,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     },
                                   ),
                                   Expanded(
-                                    child: RichText(
-                                      text: const TextSpan(
-                                        style: TextStyle(
-                                          color: Color(0xFF6B7280),
-                                          fontSize: 12,
+                                    child: Wrap(
+                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                      children: [
+                                        const Text(
+                                          'I agree to the ',
+                                          style: TextStyle(
+                                            color: Color(0xFF6B7280),
+                                            fontSize: 12,
+                                          ),
                                         ),
-                                        children: [
-                                          TextSpan(text: 'I agree to the '),
-                                          TextSpan(
-                                            text: 'processing of Personal data',
-                                            style: TextStyle(
-                                              color: Color(0xFF3D5BDB),
-                                              fontWeight: FontWeight.w600,
+                                        InkWell(
+                                          onTap: _showPrivacyDialog,
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 2),
+                                            child: Text(
+                                              'processing of Personal data',
+                                              style: TextStyle(
+                                                color: Color(0xFF3D5BDB),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                decoration: TextDecoration.underline,
+                                              ),
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -268,11 +344,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  const AuthSocialButton(
+                                  AuthSocialButton(
                                     brand: AuthSocialBrand.facebook,
+                                    onTap: _isLoading ? null : _onFacebookTap,
                                   ),
-                                  const AuthSocialButton(
+                                  AuthSocialButton(
                                     brand: AuthSocialBrand.google,
+                                    onTap: _isLoading ? null : _signInWithGoogle,
                                   ),
                                 ],
                               ),
@@ -300,6 +378,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                 ),
+              ),
+              ),
               ],
             ),
           ),

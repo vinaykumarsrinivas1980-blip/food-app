@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
@@ -6,6 +5,7 @@ import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../services/dashboard_tab_controller.dart';
 import '../services/steps_service.dart';
+import '../utils/error_formatter.dart';
 import 'home_screen.dart';
 
 class ActivityDetailsScreen extends StatelessWidget {
@@ -26,7 +26,7 @@ class ActivityDetailsScreen extends StatelessWidget {
     final controller = TextEditingController(
       text: currentGoal == null ? '' : currentGoal.toString(),
     );
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AuthService.currentUserOrNull?.uid;
 
     final result = await showDialog<int>(
       context: context,
@@ -79,7 +79,7 @@ class ActivityDetailsScreen extends StatelessWidget {
         ..showSnackBar(
           SnackBar(content: Text('Step goal updated to $result.')),
         );
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (!context.mounted) {
         return;
       }
@@ -88,7 +88,12 @@ class ActivityDetailsScreen extends StatelessWidget {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              error.toString().replaceFirst('Exception: ', ''),
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'ActivityDetailsScreen._promptStepGoal',
+                fallback: 'Unable to update step goal.',
+                stackTrace: stackTrace,
+              ),
             ),
           ),
         );
@@ -182,7 +187,7 @@ class ActivityDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AuthService.currentUserOrNull;
     if (user == null) {
       return const Scaffold(
         body: Center(child: Text('Please sign in to view your activity.')),
@@ -502,8 +507,14 @@ class _CalibrationCard extends StatelessWidget {
             ),
           ),
           if (onReset != null)
-            TextButton(onPressed: onReset, child: const Text('Reset')),
-          TextButton(onPressed: onCalibrate, child: const Text('Calibrate')),
+            Flexible(
+              flex: 0,
+              child: TextButton(onPressed: onReset, child: const Text('Reset')),
+            ),
+          Flexible(
+            flex: 0,
+            child: TextButton(onPressed: onCalibrate, child: const Text('Calibrate')),
+          ),
         ],
       ),
     );

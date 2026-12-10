@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
 import '../services/auth_service.dart';
+import '../utils/error_formatter.dart';
 import '../widgets/auth_background.dart';
 import '../widgets/auth_social_button.dart';
 
@@ -90,6 +91,39 @@ class _LoginScreenState extends State<LoginScreen> {
     return trimmed;
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final user = await _authService.signInWithGoogle();
+      if (!mounted) return;
+      if (user == null) {
+        _showSnackBar('Unable to sign in with Google right now.');
+        return;
+      }
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.splash, (route) => false);
+    } catch (error) {
+      if (!mounted) return;
+      _showSnackBar(_formatError(error));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _onFacebookTap() {
+    _showSnackBar(
+      'Facebook sign-in is not configured yet. Please use Google, email, or Guest Preview.',
+    );
+  }
+
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -97,7 +131,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String _formatError(Object error) {
-    return error.toString().replaceFirst('Exception: ', '');
+    return ErrorFormatter.toUserMessage(
+      error,
+      context: 'LoginScreen',
+      fallback: 'Sign in failed. Please check your credentials and try again.',
+    );
   }
 
   InputDecoration _inputDecoration(String label) {
@@ -152,10 +190,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               const Text(
                                 'Welcome back',
@@ -202,22 +243,33 @@ class _LoginScreenState extends State<LoginScreen> {
                                 },
                               ),
                               const SizedBox(height: 8),
-                              Row(
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
                                 children: [
-                                  Checkbox(
-                                    value: _rememberMe,
-                                    activeColor: const Color(0xFF3D5BDB),
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _rememberMe = value ?? true;
-                                      });
-                                    },
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Checkbox(
+                                        value: _rememberMe,
+                                        activeColor: const Color(0xFF3D5BDB),
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _rememberMe = value ?? true;
+                                          });
+                                        },
+                                      ),
+                                      const Flexible(
+                                        child: Text(
+                                          'Remember me',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: Color(0xFF6B7280)),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const Text(
-                                    'Remember me',
-                                    style: TextStyle(color: Color(0xFF6B7280)),
-                                  ),
-                                  const Spacer(),
                                   TextButton(
                                     onPressed: _isLoading
                                         ? null
@@ -226,7 +278,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                               context,
                                             ).pushNamed(AppRoutes.forgotPassword);
                                           },
-                                    child: const Text('Forgot password?'),
+                                    child: const Text(
+                                      'Forgot password?',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -262,11 +318,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  const AuthSocialButton(
+                                  AuthSocialButton(
                                     brand: AuthSocialBrand.facebook,
+                                    onTap: _isLoading ? null : _onFacebookTap,
                                   ),
-                                  const AuthSocialButton(
+                                  AuthSocialButton(
                                     brand: AuthSocialBrand.google,
+                                    onTap: _isLoading ? null : _signInWithGoogle,
                                   ),
                                 ],
                               ),
@@ -295,6 +353,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                ),
+                ),
                 ),
               ],
             ),

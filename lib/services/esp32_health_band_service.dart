@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import '../utils/app_logger.dart';
 import 'steps_service.dart';
 
 /// Data model representing real-time telemetry from the ESP32 Wrist-Worn Health Band
@@ -126,11 +126,14 @@ class ESP32HealthBandService {
           }
         }
       });
-    } catch (e) {
-      if (kDebugMode) {
-        print('[ESP32HealthBandService] BLE Scan Error: $e');
-      }
-      onError?.call("Scan error: $e. You can use Demo Simulator mode.");
+    } catch (e, stackTrace) {
+      AppLogger.warn(
+        'ESP32HealthBandService',
+        'BLE scan failed',
+        error: e,
+      );
+      AppLogger.debug('ESP32HealthBandService', 'Scan trace: $stackTrace');
+      onError?.call('Unable to scan for BLE health band. You can use Demo Simulator mode.');
     }
   }
 
@@ -198,11 +201,14 @@ class ESP32HealthBandService {
       }
 
       onSuccess?.call();
-    } catch (e) {
-      if (kDebugMode) {
-        print('[ESP32HealthBandService] Connection error: $e');
-      }
-      onError?.call("Connection error: $e");
+    } catch (e, stackTrace) {
+      AppLogger.warn(
+        'ESP32HealthBandService',
+        'BLE connection failed',
+        error: e,
+      );
+      AppLogger.debug('ESP32HealthBandService', 'Connection trace: $stackTrace');
+      onError?.call('Unable to connect to the BLE health band. Try Demo Simulator mode.');
     }
   }
 
@@ -246,7 +252,9 @@ class ESP32HealthBandService {
     if (_connectedDevice != null) {
       try {
         await _connectedDevice!.disconnect();
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.warn('ESP32HealthBandService', 'BLE disconnect failed', error: e);
+      }
     }
     _onDisconnected();
   }

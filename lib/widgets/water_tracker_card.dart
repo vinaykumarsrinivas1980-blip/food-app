@@ -63,28 +63,35 @@ class WaterTrackerCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE0F7FA),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.water_drop_rounded,
-                            size: 16, color: Color(0xFF00ACC1)),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${todayLiters.toStringAsFixed(1)} / ${goalLiters.toStringAsFixed(1)} L',
-                          style: const TextStyle(
-                            color: Color(0xFF00ACC1),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
+                  Flexible(
+                    flex: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0F7FA),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.water_drop_rounded,
+                              size: 16, color: Color(0xFF00ACC1)),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${todayLiters.toStringAsFixed(1)} / ${goalLiters.toStringAsFixed(1)} L',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF00ACC1),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -127,19 +134,29 @@ class WaterTrackerCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '$percent% of daily goal',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF00ACC1),
+                  Expanded(
+                    child: Text(
+                      '$percent% of daily goal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF00ACC1),
+                      ),
                     ),
                   ),
-                  Text(
-                    '${(goalLiters - todayLiters).clamp(0.0, 10.0).toStringAsFixed(1)} L remaining',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF8C867E),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 0,
+                    child: Text(
+                      '${(goalLiters - todayLiters).clamp(0.0, 10.0).toStringAsFixed(1)} L remaining',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF8C867E),
+                      ),
                     ),
                   ),
                 ],

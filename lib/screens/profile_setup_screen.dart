@@ -1,9 +1,9 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
+import '../utils/error_formatter.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key, required this.uid, this.authService});
@@ -93,7 +93,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     });
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = AuthService.currentUserOrNull;
       if (user == null) {
         throw Exception(
           'Please sign in again to finish setting up your profile.',
@@ -125,7 +125,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: Text(
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'ProfileSetupScreen',
+                fallback: 'Unable to save profile. Please try again.',
+              ),
+            ),
           ),
         );
     } finally {

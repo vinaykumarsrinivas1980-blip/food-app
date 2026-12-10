@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -16,9 +15,12 @@ import '../services/hydration_service.dart';
 import '../services/steps_service.dart';
 import '../services/weight_service.dart';
 import '../services/workout_service.dart';
+import '../utils/error_formatter.dart';
 import '../widgets/calz_mascot_widget.dart';
 import '../widgets/weekly_steps_graph_card.dart';
 import '../widgets/health_band_card.dart';
+import '../widgets/calz_ai_coach_sheet.dart';
+import '../widgets/gamified_badges_card.dart';
 import 'food_scanner_screen.dart';
 
 const List<BoxShadow> _softCardShadow = [
@@ -115,6 +117,32 @@ class HomeScreen extends StatelessWidget {
       body: CalzHomeScreenView(
         onSettingsTap: () => _showSettingsSheet(context),
       ),
+      floatingActionButton: showBottomNav
+          ? Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: FloatingActionButton.extended(
+                heroTag: 'home_arti_ai_fab',
+                onPressed: () => CalzAICoachSheet.show(context),
+                backgroundColor: const Color(0xFFFF7A59),
+                elevation: 8,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                icon: const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CalzMascotWidget(size: 28, showBadge: false),
+                ),
+                label: const Text(
+                  'Ask ARTI AI',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            )
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: showBottomNav
           ? DashboardNavigationBar(
               currentIndex: 0,
@@ -138,7 +166,7 @@ Future<void> showUserProfileSheet(
   BuildContext context, {
   UserProfile? profile,
 }) async {
-  final user = FirebaseAuth.instance.currentUser;
+  final user = AuthService.currentUserOrNull;
   final effectiveProfile = profile ??
       (user != null ? await AuthService().getUserProfile(user.uid) : null);
 
@@ -178,7 +206,7 @@ class _HomeProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = AuthService.currentUserOrNull;
     if (user == null) {
       return GestureDetector(
         onTap: () => showUserProfileSheet(context),
@@ -252,7 +280,7 @@ class _DashboardHeader extends StatelessWidget {
   final UserProfile? profile;
 
   Future<void> _saveProfilePhoto(BuildContext context, String photoUrl) async {
-    final uid = profile?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+    final uid = profile?.uid ?? AuthService.currentUserOrNull?.uid;
     if (uid == null) {
       if (!context.mounted) {
         return;
@@ -274,7 +302,7 @@ class _DashboardHeader extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (!context.mounted) {
         return;
       }
@@ -283,7 +311,12 @@ class _DashboardHeader extends StatelessWidget {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              error.toString().replaceFirst('Exception: ', ''),
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'HomeScreen._saveProfilePhoto',
+                fallback: 'Unable to update profile photo.',
+                stackTrace: stackTrace,
+              ),
             ),
           ),
         );
@@ -291,7 +324,7 @@ class _DashboardHeader extends StatelessWidget {
   }
 
   Future<void> _saveBio(BuildContext context, String bio) async {
-    final uid = profile?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+    final uid = profile?.uid ?? AuthService.currentUserOrNull?.uid;
     if (uid == null) {
       if (!context.mounted) {
         return;
@@ -312,7 +345,7 @@ class _DashboardHeader extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (!context.mounted) {
         return;
       }
@@ -321,7 +354,12 @@ class _DashboardHeader extends StatelessWidget {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              error.toString().replaceFirst('Exception: ', ''),
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'HomeScreen._saveBio',
+                fallback: 'Unable to update bio.',
+                stackTrace: stackTrace,
+              ),
             ),
           ),
         );
@@ -370,7 +408,7 @@ class _DashboardHeader extends StatelessWidget {
   }
 
   Future<void> _promptProfileDetails(BuildContext context) async {
-    final uid = profile?.uid ?? FirebaseAuth.instance.currentUser?.uid;
+    final uid = profile?.uid ?? AuthService.currentUserOrNull?.uid;
     if (uid == null) {
       if (!context.mounted) {
         return;
@@ -523,7 +561,7 @@ class _DashboardHeader extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Profile updated.')));
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (!context.mounted) {
         return;
       }
@@ -532,7 +570,12 @@ class _DashboardHeader extends StatelessWidget {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              error.toString().replaceFirst('Exception: ', ''),
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'HomeScreen._promptProfileDetails',
+                fallback: 'Unable to update profile details.',
+                stackTrace: stackTrace,
+              ),
             ),
           ),
         );
@@ -770,10 +813,10 @@ class _DashboardHeader extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(sheetContext).pop();
-                      _showBluetoothStub(context);
+                      Navigator.of(context).pushNamed(AppRoutes.healthBand);
                     },
                     icon: const Icon(Icons.bluetooth_connected),
-                    label: const Text('Add device'),
+                    label: const Text('Add device / Band Control'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -839,16 +882,6 @@ class _DashboardHeader extends StatelessWidget {
     );
   }
 
-  void _showBluetoothStub(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Bluetooth device support is coming soon.'),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final nameParts = dashboard.name
@@ -903,7 +936,7 @@ class _DashboardHeader extends StatelessWidget {
           children: [
             _HeaderActionButton(
               icon: Icons.bluetooth_connected,
-              onTap: () => _showBluetoothStub(context),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.healthBand),
             ),
             const SizedBox(width: 10),
             InkWell(
@@ -992,177 +1025,6 @@ class _HeaderActionButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(icon, color: const Color(0xFF111111)),
       ),
-    );
-  }
-}
-
-class _OverviewTileGrid extends StatelessWidget {
-  const _OverviewTileGrid({required this.tiles, this.onHydrationTap});
-
-  final List<OverviewTileSnapshot> tiles;
-  final VoidCallback? onHydrationTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final tileHeight = switch (constraints.maxWidth) {
-          >= 560 => 174.0,
-          >= 420 => 182.0,
-          _ => 192.0,
-        };
-
-        return GridView.builder(
-          itemCount: tiles.length,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            mainAxisExtent: tileHeight,
-          ),
-          itemBuilder: (context, index) => _OverviewTile(
-            tile: tiles[index],
-            onHydrationTap: onHydrationTap,
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _OverviewTile extends StatelessWidget {
-  const _OverviewTile({required this.tile, this.onHydrationTap});
-
-  final OverviewTileSnapshot tile;
-  final VoidCallback? onHydrationTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final iconData = _tileIcon(tile.kind);
-    final iconColor = _tileIconColor(tile.kind);
-    final tileGradient = _tileGradient(tile.kind);
-    final onChevronTap = tile.kind == OverviewTileKind.activity
-        ? () =>
-            Navigator.of(context).pushNamed(AppRoutes.activityDetails)
-        : tile.kind == OverviewTileKind.hydration
-        ? onHydrationTap
-        : null;
-
-    final card = Container(
-      decoration: BoxDecoration(
-        color: tileGradient == null ? Colors.white : null,
-        gradient: tileGradient,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: _softCardShadow,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            if (tile.kind == OverviewTileKind.activity)
-              const Positioned(
-                left: 28,
-                bottom: -18,
-                child: _GlowOrb(color: Color(0xFFFF6A1B), size: 92),
-              ),
-            if (tile.kind == OverviewTileKind.hydration)
-              const Positioned(
-                right: -10,
-                bottom: -18,
-                child: _GlowOrb(color: Color(0xFF8BCBFF), size: 84),
-              ),
-            if (iconData != null)
-              Positioned(
-                right: 10,
-                bottom: 10,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    iconData,
-                    size: 28,
-                    color: iconColor.withValues(alpha: 0.8),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          tile.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: const Color(0xFF2A2A2A),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      onChevronTap == null
-                          ? const Icon(
-                              Icons.chevron_right_rounded,
-                              color: Color(0xFF2A2A2A),
-                            )
-                          : IconButton(
-                              onPressed: onChevronTap,
-                              icon: const Icon(
-                                Icons.chevron_right_rounded,
-                                color: Color(0xFF2A2A2A),
-                              ),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    tile.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: const Color(0xFF111111),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    tile.detail,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF6F6A64),
-                    ),
-                  ),
-                  SizedBox(height: iconData == null ? 10 : 18),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (onChevronTap == null) {
-      return card;
-    }
-
-    return InkWell(
-      onTap: onChevronTap,
-      borderRadius: BorderRadius.circular(24),
-      child: card,
     );
   }
 }
@@ -1478,82 +1340,6 @@ class _HydrationSheetState extends State<_HydrationSheet> {
   }
 }
 
-IconData? _tileIcon(OverviewTileKind kind) {
-  switch (kind) {
-    case OverviewTileKind.activity:
-      return Icons.directions_bike;
-    case OverviewTileKind.hydration:
-      return Icons.local_drink_rounded;
-    case OverviewTileKind.calories:
-      return Icons.local_fire_department_rounded;
-    case OverviewTileKind.weeklyGoal:
-      return Icons.emoji_events_rounded;
-  }
-}
-
-Color _tileIconColor(OverviewTileKind kind) {
-  switch (kind) {
-    case OverviewTileKind.activity:
-      return const Color(0xFFFF6A1B);
-    case OverviewTileKind.hydration:
-      return const Color(0xFF4BA7FF);
-    case OverviewTileKind.calories:
-      return const Color(0xFFEF5350);
-    case OverviewTileKind.weeklyGoal:
-      return const Color(0xFF7E57C2);
-  }
-}
-
-LinearGradient? _tileGradient(OverviewTileKind kind) {
-  switch (kind) {
-    case OverviewTileKind.activity:
-      return const LinearGradient(
-        colors: [Color(0xFFFFF4E6), Color(0xFFFFE6D1)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    case OverviewTileKind.hydration:
-      return const LinearGradient(
-        colors: [Color(0xFFEAF6FF), Color(0xFFDDEEFF)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    case OverviewTileKind.calories:
-      return const LinearGradient(
-        colors: [Color(0xFFFFEEF0), Color(0xFFFFE2E5)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    case OverviewTileKind.weeklyGoal:
-      return const LinearGradient(
-        colors: [Color(0xFFF3EDFF), Color(0xFFE8E0FF)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-  }
-}
-
-class _GlowOrb extends StatelessWidget {
-  const _GlowOrb({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color.withAlpha(220), color.withAlpha(0)],
-        ),
-      ),
-    );
-  }
-}
-
 class RecentActivitiesCard extends StatelessWidget {
   const RecentActivitiesCard({super.key, required this.activities});
 
@@ -1573,14 +1359,18 @@ class RecentActivitiesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                'Recent activities',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF111111),
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Recent activities',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: const Color(0xFF111111),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 'See all',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -1725,6 +1515,7 @@ class WeeklyGoalCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
+                flex: 3,
                 child: Text(
                   'Weekly goal',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -1735,10 +1526,15 @@ class WeeklyGoalCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                weeklyGoal.dateRangeLabel,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF565656),
+              Flexible(
+                flex: 2,
+                child: Text(
+                  weeklyGoal.dateRangeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF565656),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -1768,36 +1564,47 @@ class _WeeklyGoalBars extends StatelessWidget {
       children: bars
           .map(
             (bar) => Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    bar.displayValue,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: const Color(0xFF929292),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    height: 146,
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      width: 36,
-                      height: 42 + (bar.amount / safeMax) * 82,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFF6A1B),
-                        borderRadius: BorderRadius.circular(999),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        bar.displayValue,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: const Color(0xFF929292),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    bar.dayLabel,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: const Color(0xFF1A1A1A),
-                      fontWeight: FontWeight.w600,
+                    const SizedBox(height: 12),
+                    Container(
+                      height: 146,
+                      alignment: Alignment.bottomCenter,
+                      child: FractionallySizedBox(
+                        widthFactor: 0.72,
+                        child: Container(
+                          height: 42 + (bar.amount / safeMax) * 82,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFF6A1B),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        bar.dayLabel,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: const Color(0xFF1A1A1A),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           )
@@ -2051,7 +1858,7 @@ class ProgressTrackingCard extends StatelessWidget {
 
     await WeightService.instance.addWeight(parsed);
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = AuthService.currentUserOrNull?.uid;
     if (uid != null) {
       try {
         await AuthService().updateProfileDetails(
@@ -2432,44 +2239,53 @@ class DashboardNavigationBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: const BoxDecoration(
           color: Color(0xFFF9F9F8),
           border: Border(top: BorderSide(color: Color(0xFFEBEAE5), width: 1)),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _CalzNavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              active: currentIndex == 0,
-              onTap: onHomeTap,
+            Expanded(
+              child: _CalzNavItem(
+                icon: Icons.home_rounded,
+                label: 'Home',
+                active: currentIndex == 0,
+                onTap: onHomeTap,
+              ),
             ),
-            _CalzNavItem(
-              icon: Icons.directions_run_rounded,
-              label: 'Activity',
-              active: currentIndex == 1,
-              onTap: onFavoritesTap,
+            Expanded(
+              child: _CalzNavItem(
+                icon: Icons.directions_run_rounded,
+                label: 'Activity',
+                active: currentIndex == 1,
+                onTap: onFavoritesTap,
+              ),
             ),
-            _CalzNavItem(
-              icon: Icons.auto_awesome_rounded,
-              label: 'Calz Coach',
-              active: currentIndex == 2,
-              hasDot: true,
-              onTap: onScanTap,
+            Expanded(
+              child: _CalzNavItem(
+                icon: Icons.auto_awesome_rounded,
+                label: 'Calz Coach',
+                active: currentIndex == 2,
+                hasDot: true,
+                onTap: onScanTap,
+              ),
             ),
-            _CalzNavItem(
-              icon: Icons.scale_rounded,
-              label: 'Weight',
-              active: currentIndex == 3,
-              onTap: onStatsTap,
+            Expanded(
+              child: _CalzNavItem(
+                icon: Icons.scale_rounded,
+                label: 'Weight',
+                active: currentIndex == 3,
+                onTap: onStatsTap,
+              ),
             ),
-            _CalzNavItem(
-              icon: Icons.favorite_rounded,
-              label: 'Wellness',
-              active: currentIndex == 4,
-              onTap: onSettingsTap,
+            Expanded(
+              child: _CalzNavItem(
+                icon: Icons.favorite_rounded,
+                label: 'Wellness',
+                active: currentIndex == 4,
+                onTap: onSettingsTap,
+              ),
             ),
           ],
         ),
@@ -2501,7 +2317,7 @@ class _CalzNavItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2525,12 +2341,16 @@ class _CalzNavItem extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: color,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  color: color,
+                ),
               ),
             ),
           ],
@@ -2538,103 +2358,6 @@ class _CalzNavItem extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ScanNavButton extends StatelessWidget {
-  const _ScanNavButton({required this.active, required this.onTap});
-
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(34),
-      child: Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: active ? const Color(0xFFFF8A4C) : const Color(0xFFFFC7A4),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 16,
-              offset: Offset(0, 10),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: const _CrossedUtensilsIcon(size: 28),
-      ),
-    );
-  }
-}
-
-class _CrossedUtensilsIcon extends StatelessWidget {
-  const _CrossedUtensilsIcon({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _CrossedUtensilsPainter(),
-      ),
-    );
-  }
-}
-
-class _CrossedUtensilsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final center = Offset(size.width / 2, size.height / 2);
-    final spoonAngle = -0.8;
-    final forkAngle = 0.8;
-
-    canvas.save();
-    canvas.translate(center.dx - 2, center.dy + 2);
-    canvas.rotate(spoonAngle);
-    final spoonHandle =
-        Rect.fromCenter(center: const Offset(0, 4), width: 3.2, height: 18);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(spoonHandle, const Radius.circular(2)),
-      paint,
-    );
-    final spoonHead =
-        Rect.fromCenter(center: const Offset(0, -8), width: 8, height: 10);
-    canvas.drawOval(spoonHead, paint);
-    canvas.restore();
-
-    canvas.save();
-    canvas.translate(center.dx + 2, center.dy + 2);
-    canvas.rotate(forkAngle);
-    final forkHandle =
-        Rect.fromCenter(center: const Offset(0, 4), width: 3.2, height: 18);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(forkHandle, const Radius.circular(2)),
-      paint,
-    );
-    for (final dx in [-4.0, 0.0, 4.0]) {
-      canvas.drawRect(
-        Rect.fromLTWH(dx - 0.6, -12, 1.2, 6),
-        paint,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ProfileInfoTile extends StatelessWidget {
@@ -2773,58 +2496,6 @@ class _ProfileAvatar extends StatelessWidget {
   }
 }
 
-class _FirestoreWarningCard extends StatelessWidget {
-  const _FirestoreWarningCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFE0D3),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: _softCardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.warning_amber_rounded, color: Color(0xFF111111)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Firestore access is blocked',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF111111),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Deploy the Firestore rules in this project so signed-in users can read and write their own profile documents.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF41332D)),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: const Color(0xFF5E4B43)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class CalzHomeScreenView extends StatefulWidget {
   const CalzHomeScreenView({super.key, required this.onSettingsTap});
 
@@ -2845,16 +2516,26 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
     _selectedDayIndex = _now.weekday % 7;
   }
 
-  List<Map<String, dynamic>> get _dynamicWeekDays {
+  List<Map<String, dynamic>> _buildDynamicWeekDays(List<FoodLogEntry> entries) {
     final sunday = _now.subtract(Duration(days: _now.weekday % 7));
     const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     final todayIndex = _now.weekday % 7;
 
     return List.generate(7, (index) {
-      final dayDate = sunday.add(Duration(days: index));
+      final dayDate = DateTime(sunday.year, sunday.month, sunday.day).add(Duration(days: index));
+      var dayCals = 0.0;
+      for (final e in entries) {
+        if (e.timestamp.year == dayDate.year &&
+            e.timestamp.month == dayDate.month &&
+            e.timestamp.day == dayDate.day) {
+          dayCals += e.calories ?? 0.0;
+        }
+      }
       return {
         'day': dayNames[index],
         'num': dayDate.day.toString(),
+        'date': dayDate,
+        'calories': dayCals.toInt(),
         'target': '2327',
         'active': index == _selectedDayIndex,
         'isToday': index == todayIndex,
@@ -2897,20 +2578,31 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
   Widget build(BuildContext context) {
     return StreamBuilder<List<FoodLogEntry>>(
       stream: FoodLogService.instance.entriesStream,
+      initialData: FoodLogService.instance.currentEntries,
       builder: (context, snapshot) {
         final entries = snapshot.data ?? const [];
+        final sunday = _now.subtract(Duration(days: _now.weekday % 7));
+        final selectedDate = DateTime(sunday.year, sunday.month, sunday.day).add(Duration(days: _selectedDayIndex));
+        final isViewingToday = _selectedDayIndex == (_now.weekday % 7);
+
+        // Filter calories and macros strictly for the selected day (tracks that day only, matching steps tracking!)
+        final dayEntries = entries.where((e) =>
+          e.timestamp.year == selectedDate.year &&
+          e.timestamp.month == selectedDate.month &&
+          e.timestamp.day == selectedDate.day
+        ).toList();
+
         var totalCalories = 0.0;
         var totalCarbs = 0.0;
         var totalProtein = 0.0;
         var totalFat = 0.0;
 
-        for (final entry in entries) {
-          if (entry.calories != null) {
-            totalCalories += entry.calories!;
-            totalProtein += (entry.calories! * 0.25) / 4.0;
-            totalCarbs += (entry.calories! * 0.50) / 4.0;
-            totalFat += (entry.calories! * 0.25) / 9.0;
-          }
+        for (final entry in dayEntries) {
+          final cal = entry.calories ?? 0.0;
+          totalCalories += cal;
+          totalProtein += entry.proteinG ?? ((cal * 0.25) / 4.0);
+          totalCarbs += entry.carbsG ?? ((cal * 0.50) / 4.0);
+          totalFat += entry.fatG ?? ((cal * 0.25) / 9.0);
         }
 
         const calorieTarget = 2327;
@@ -2918,11 +2610,11 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
         const proteinTarget = 175;
         const fatTarget = 142;
 
-        final weekDays = _dynamicWeekDays;
+        final weekDays = _buildDynamicWeekDays(entries);
 
-        return Scaffold(
-          backgroundColor: const Color(0xFFF9F9F8),
-          body: SafeArea(
+        return ColoredBox(
+          color: const Color(0xFFF9F9F8),
+          child: SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -2933,27 +2625,37 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const _HomeProfileAvatar(),
-                      Column(
-                        children: [
-                          Text(
-                            "${_monthName(_now.month)} '${_now.year.toString().substring(2)}",
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF111111),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                "${_monthName(selectedDate.month)} '${selectedDate.year.toString().substring(2)}",
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF111111),
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _fullDayName(_now.weekday),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFFF6A1B),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                isViewingToday ? 'Today' : _fullDayName(selectedDate.weekday),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFFF6A1B),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () {
                           Navigator.of(context).pushNamed(AppRoutes.healthBand);
@@ -2983,126 +2685,147 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                   const SizedBox(height: 12),
 
                   // 2. Weekday Calendar Selector Bar
-                  SizedBox(
-                    height: 76,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 76),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: List.generate(weekDays.length, (index) {
                         final item = weekDays[index];
                         final isSelected = index == _selectedDayIndex;
                         final isToday = item['isToday'] == true;
 
                         if (isSelected) {
-                          return Container(
-                            width: 44,
-                            height: 72,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: isToday
-                                    ? const Color(0xFFFF6A1B)
-                                    : const Color(0xFFEBEAE5),
-                                width: isToday ? 2.0 : 1.5,
+                          return Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isToday
+                                      ? const Color(0xFFFF6A1B)
+                                      : const Color(0xFFEBEAE5),
+                                  width: isToday ? 2.0 : 1.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0E000000),
+                                    blurRadius: 10,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x0E000000),
-                                  blurRadius: 10,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  item['day'] as String,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: isToday
-                                        ? const Color(0xFFFF6A1B)
-                                        : const Color(0xFFB0BEC5),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      item['day'] as String,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: isToday
+                                            ? const Color(0xFFFF6A1B)
+                                            : const Color(0xFFB0BEC5),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  item['num'] as String,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: isToday
-                                        ? const Color(0xFFFF6A1B)
-                                        : const Color(0xFF111111),
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      item['num'] as String,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900,
+                                        color: isToday
+                                            ? const Color(0xFFFF6A1B)
+                                            : const Color(0xFF111111),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: isToday
-                                        ? const Color(0xFFFF6A1B)
-                                        : const Color(0xFFFFC107),
-                                    shape: BoxShape.circle,
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: isToday
+                                          ? const Color(0xFFFF6A1B)
+                                          : const Color(0xFFFFC107),
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           );
                         }
 
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedDayIndex = index),
-                          child: SizedBox(
-                            width: 42,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  item['day'] as String,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: isToday
-                                        ? FontWeight.bold
-                                        : FontWeight.w600,
-                                    color: isToday
-                                        ? const Color(0xFFFF6A1B)
-                                        : const Color(0xFFC4C4C4),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  item['num'] as String,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: isToday
-                                        ? FontWeight.w900
-                                        : FontWeight.w700,
-                                    color: isToday
-                                        ? const Color(0xFFFF6A1B)
-                                        : const Color(0xFFB0BEC5),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                if (isToday)
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFFF6A1B),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  )
-                                else
-                                  Text(
-                                    item['target'] as String,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Color(0xFFD0D0D0),
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () => setState(() => _selectedDayIndex = index),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      item['day'] as String,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: isToday
+                                            ? FontWeight.bold
+                                            : FontWeight.w600,
+                                        color: isToday
+                                            ? const Color(0xFFFF6A1B)
+                                            : const Color(0xFFC4C4C4),
+                                      ),
                                     ),
                                   ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      item['num'] as String,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: isToday
+                                            ? FontWeight.w900
+                                            : FontWeight.w700,
+                                        color: isToday
+                                            ? const Color(0xFFFF6A1B)
+                                            : const Color(0xFFB0BEC5),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  if (isToday)
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFFFF6A1B),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    )
+                                  else
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        item['target'] as String,
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Color(0xFFD0D0D0),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -3116,30 +2839,33 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                   const SizedBox(height: 20),
 
                   // 4. Main Calorie Display: "0 / 2327 CALORIES EATEN"
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '${totalCalories.toInt()}',
-                        style: const TextStyle(
-                          fontSize: 48,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF111111),
-                          letterSpacing: -1,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          '${totalCalories.toInt()}',
+                          style: const TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF111111),
+                            letterSpacing: -1,
+                          ),
                         ),
-                      ),
-                      Text(
-                        ' / $calorieTarget',
-                        style: const TextStyle(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFFCFD8DC),
-                          letterSpacing: -0.5,
+                        Text(
+                          ' / $calorieTarget',
+                          style: const TextStyle(
+                            fontSize: 44,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFFCFD8DC),
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
@@ -3274,33 +3000,45 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 20),
+
+                  // Gamified Badges & Active Streaks Card
+                  const GamifiedBadgesCard(),
                   const SizedBox(height: 24),
 
                   // 8. Action Row: "Logged: X" Pill + Floating Food Emojis Scanner Button
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0EFEA),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Row(
-                          children: [
-                            const Text('🍎', style: TextStyle(fontSize: 18)),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Logged: ${entries.length}',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF111111),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0EFEA),
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('🍎', style: TextStyle(fontSize: 18)),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Logged: ${dayEntries.length}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF111111),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       SizedBox(
                         width: 130,
                         height: 90,
@@ -3388,54 +3126,63 @@ class _MacroColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = target > 0 ? (value / target).clamp(0.0, 1.0) : 0.0;
 
-    return Column(
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF9E9E9E),
-            letterSpacing: 1.2,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF9E9E9E),
+                letterSpacing: 1.2,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: 80,
-          height: 3,
-          color: const Color(0xFFEAE8E2),
-          alignment: Alignment.centerLeft,
-          child: Container(
-            width: 80 * progress,
+          const SizedBox(height: 8),
+          Container(
+            width: 80,
             height: 3,
-            color: const Color(0xFF111111),
+            color: const Color(0xFFEAE8E2),
+            alignment: Alignment.centerLeft,
+            child: Container(
+              width: 80 * progress,
+              height: 3,
+              color: const Color(0xFF111111),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              '$value',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF111111),
-              ),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '$value',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF111111),
+                  ),
+                ),
+                Text(
+                  ' / $target g',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFCFD8DC),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              ' / $target g',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFCFD8DC),
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

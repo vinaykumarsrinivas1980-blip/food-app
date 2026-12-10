@@ -57,22 +57,29 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.watch_rounded, color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    _data.isConnected
-                        ? (_data.isSimulating ? 'ESP32 Band (Sim)' : 'ESP32 Band Connected')
-                        : 'ESP32 Wrist Band',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.watch_rounded, color: Colors.white, size: 20),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        _data.isConnected
+                            ? (_data.isSimulating ? 'ESP32 Band (Sim)' : 'ESP32 Band Connected')
+                            : 'ESP32 Wrist Band',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -95,27 +102,32 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
           ),
           const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _metricItem(
-                icon: Icons.favorite_rounded,
-                iconColor: const Color(0xFFFF3B5C),
-                val: _data.bpm > 0 ? '${_data.bpm}' : '--',
-                unit: 'BPM',
+              Expanded(
+                child: _metricItem(
+                  icon: Icons.favorite_rounded,
+                  iconColor: const Color(0xFFFF3B5C),
+                  val: _data.bpm > 0 ? '${_data.bpm}' : '--',
+                  unit: 'BPM',
+                ),
               ),
               Container(height: 24, width: 1, color: Colors.white24),
-              _metricItem(
-                icon: Icons.water_drop_rounded,
-                iconColor: Colors.cyanAccent,
-                val: _data.spo2 > 0 ? '${_data.spo2}' : '--',
-                unit: '% SpO2',
+              Expanded(
+                child: _metricItem(
+                  icon: Icons.water_drop_rounded,
+                  iconColor: Colors.cyanAccent,
+                  val: _data.spo2 > 0 ? '${_data.spo2}' : '--',
+                  unit: '% SpO2',
+                ),
               ),
               Container(height: 24, width: 1, color: Colors.white24),
-              _metricItem(
-                icon: Icons.directions_walk_rounded,
-                iconColor: Colors.amberAccent,
-                val: '${_data.steps}',
-                unit: 'Steps',
+              Expanded(
+                child: _metricItem(
+                  icon: Icons.directions_walk_rounded,
+                  iconColor: Colors.amberAccent,
+                  val: '${_data.steps}',
+                  unit: 'Steps',
+                ),
               ),
             ],
           ),
@@ -151,23 +163,29 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
   }) {
     return Column(
       children: [
-        Row(
-          children: [
-            Icon(icon, color: iconColor, size: 14),
-            const SizedBox(width: 4),
-            Text(
-              val,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: iconColor, size: 14),
+              const SizedBox(width: 4),
+              Text(
+                val,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 2),
         Text(
           unit,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: Colors.white60, fontSize: 10),
         ),
       ],

@@ -27,7 +27,11 @@ class BackgroundStepBootReceiver : BroadcastReceiver() {
             return
         }
 
-        BackgroundStepService.start(context)
+        try {
+            BackgroundStepService.start(context)
+        } catch (e: Throwable) {
+            android.util.Log.w("BackgroundStepBootReceiver", "Cannot start background service: ${e.message}")
+        }
     }
 
     private fun hasActivityRecognitionPermission(context: Context): Boolean {

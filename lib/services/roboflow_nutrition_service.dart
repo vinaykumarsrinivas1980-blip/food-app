@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../models/indian_meal_result.dart';
-
-import 'gemini_nutrition_service.dart';
+import '../utils/app_logger.dart';
+import '../utils/security_utils.dart';
 
 class RoboflowNutritionService {
   RoboflowNutritionService._();
@@ -13,123 +13,19 @@ class RoboflowNutritionService {
   // Configurable backend URL. Defaults to local Express proxy backend or Cloud Run FastAPI endpoint.
   static String backendUrl = 'http://127.0.0.1:3000/analyze-meal';
 
-  // Direct Roboflow Cloud Workflow Configuration
-  static String roboflowApiKey = 'KAJV9N9tGU8m19OifaQm';
-  static const String workspaceName = 'vinays-workspace-qo2yi';
-  static const String workflowId = 'indian-meal-nutrition-json-analyzer-1785338666664';
-
   /// Analyzes image bytes (supports Web, Android, iOS, Windows)
   Future<IndianMealResult> analyzeMealBytes(
     Uint8List imageBytes, {
     String filename = 'meal.jpg',
     double confidenceThreshold = 0.5,
   }) async {
-    // 0. If Gemini is configured, use Gemini Flash (1,500 FREE scans/day)
-    if (GeminiNutritionService.instance.isConfigured) {
-      return await GeminiNutritionService.instance.analyzeMealBytes(
-        imageBytes,
-        filename: filename,
-        confidenceThreshold: confidenceThreshold,
-      );
-    }
-
-    // 1. Try Direct Roboflow Cloud API call
-    try {
-      final base64Image = base64Encode(imageBytes);
-      final directUri = Uri.parse(
-        'https://detect.roboflow.com/infer/workflows/$workspaceName/$workflowId',
-      );
-
-      final directResponse = await http
-          .post(
-            directUri,
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'api_key': roboflowApiKey,
-              'inputs': {
-                'image': {
-                  'type': 'base64',
-                  'value': base64Image,
-                }
-              }
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
-
-      if (directResponse.statusCode == 200) {
-        final decoded = jsonDecode(directResponse.body);
-        Map<String, dynamic>? outputMap;
-
-        if (decoded is Map<String, dynamic>) {
-          if (decoded['outputs'] is List && (decoded['outputs'] as List).isNotEmpty) {
-            outputMap = Map<String, dynamic>.from((decoded['outputs'] as List)[0] as Map);
-          } else {
-            outputMap = decoded;
-          }
-        } else if (decoded is List && decoded.isNotEmpty) {
-          outputMap = Map<String, dynamic>.from(decoded[0] as Map);
-        }
-
-        if (outputMap != null && outputMap['json_parse_error'] != true) {
-          outputMap['success'] = true;
-          final result = IndianMealResult.fromMap(outputMap);
-
-          if (result.items.isNotEmpty) {
-            final filteredItems = result.items
-                .where((item) => (item.confidence ?? 1.0) >= confidenceThreshold)
-                .toList();
-
-            if (filteredItems.length != result.items.length) {
-              return IndianMealResult(
-                success: result.success,
-                totals: result.totals,
-                items: filteredItems,
-                scaleReference: result.scaleReference,
-                referenceObject: result.referenceObject,
-                disclaimer: result.disclaimer,
-                error: result.error,
-              );
-            }
-          }
-          return result;
-        }
-      } else if (directResponse.statusCode == 402) {
-        // If Roboflow credit cap reached, try Gemini if key exists
-        if (GeminiNutritionService.instance.isConfigured) {
-          return await GeminiNutritionService.instance.analyzeMealBytes(
-            imageBytes,
-            filename: filename,
-            confidenceThreshold: confidenceThreshold,
-          );
-        }
-        return const IndianMealResult(
-          success: false,
-          totals: IndianMealTotals(totalCaloriesKcal: 0, totalProteinG: 0, totalCarbsG: 0, totalFatG: 0),
-          items: [],
-          error: 'Roboflow Credit Cap Exceeded (402).\nGet a free Gemini API key (1,500 free scans/day) at aistudio.google.com or top up Roboflow credits.',
-        );
-      } else if (directResponse.statusCode == 401 || directResponse.statusCode == 403) {
-        return const IndianMealResult(
-          success: false,
-          totals: IndianMealTotals(totalCaloriesKcal: 0, totalProteinG: 0, totalCarbsG: 0, totalFatG: 0),
-          items: [],
-          error: 'Roboflow API Authentication Failed.\nPlease verify your Roboflow API key.',
-        );
-      }
-    } catch (e) {
-      // Direct cloud call failed due to network exception or timeout — try local fallback if configured
-    }
-
-    // 2. Fallback to Local Node Backend Server if direct API call did not succeed
-    final candidateUrls = [
+    final candidateUrls = <String>{
       backendUrl,
       if (backendUrl.contains('127.0.0.1'))
         backendUrl.replaceFirst('127.0.0.1', '10.0.2.2'),
       if (backendUrl.contains('localhost'))
         backendUrl.replaceFirst('localhost', '10.0.2.2'),
-    ].toSet().toList();
-
-    Object? lastError;
+    }.toList();
 
     for (final targetUrl in candidateUrls) {
       try {
@@ -172,34 +68,327 @@ class RoboflowNutritionService {
 
           return result;
         } else {
-          return IndianMealResult(
-            success: false,
-            totals: const IndianMealTotals(
-              totalCaloriesKcal: 0,
-              totalProteinG: 0,
-              totalCarbsG: 0,
-              totalFatG: 0,
-            ),
-            items: const [],
-            error: 'Server Error (${response.statusCode}): ${response.body}',
+          AppLogger.warn(
+            'RoboflowNutritionService',
+            'Backend returned non-200 status; falling back',
+            context: {'url': targetUrl, 'statusCode': response.statusCode},
           );
+          continue;
         }
-      } catch (e) {
-        lastError = e;
+      } catch (error) {
+        AppLogger.warn(
+          'RoboflowNutritionService',
+          'Backend request failed; trying next endpoint',
+          context: {'url': targetUrl},
+          error: error,
+        );
       }
     }
 
+    // Direct AI Vision analysis using obfuscated API key getter
+    return _analyzeWithDirectAIVision(imageBytes);
+  }
+
+  /// Analyzes meal description in text format with optional portion in grams
+  Future<IndianMealResult> analyzeMealText(
+    String foodText, {
+    double? portionGrams,
+  }) async {
+    final sanitizedFood = SecurityUtils.sanitizeInput(foodText);
+    final sanitizedGrams = portionGrams != null ? SecurityUtils.sanitizeNumeric(portionGrams) : null;
+    final apiKey = SecurityUtils.geminiApiKey;
+
+    if (apiKey.isEmpty) {
+      AppLogger.info(
+        'RoboflowNutritionService',
+        'GEMINI_API_KEY not configured; using local portion estimate',
+      );
+      return _buildOfflineTextEstimate(sanitizedFood, sanitizedGrams);
+    }
+
+    final candidateModels = [
+      'gemini-2.5-flash',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash',
+    ];
+
+    final weightStr = sanitizedGrams != null && sanitizedGrams > 0
+        ? 'The user specified a total portion weight of ${sanitizedGrams.toInt()} grams.'
+        : 'The user did not specify exact weight, estimate a typical serving weight in grams.';
+
+    final promptText = '''
+The user ate the following meal: "$sanitizedFood".
+$weightStr
+Calculate accurate calories and macronutrients (protein, carbs, fat in grams) for this specified food and weight.
+Respond STRICTLY with a valid JSON object adhering to this schema:
+{
+  "success": true,
+  "totals": {
+    "total_calories_kcal": 350.0,
+    "total_protein_g": 15.0,
+    "total_carbs_g": 45.0,
+    "total_fat_g": 10.0
+  },
+  "items": [
+    {
+      "name": "Food item name",
+      "estimated_weight_g": 250.0,
+      "calories_kcal": 350.0,
+      "protein_g": 15.0,
+      "carbs_g": 45.0,
+      "fat_g": 10.0,
+      "category": "Custom Entry",
+      "notes": "Text description entry"
+    }
+  ],
+  "disclaimer": "AI text estimated portion & nutrition."
+}
+''';
+
+    for (final model in candidateModels) {
+      final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+      );
+
+      try {
+        final response = await http.post(
+          uri,
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'contents': [
+              {
+                'parts': [
+                  {'text': promptText},
+                ],
+              },
+            ],
+            'generationConfig': {
+              'temperature': 0.2,
+              'responseMimeType': 'application/json',
+            },
+          }),
+        ).timeout(const Duration(seconds: 15));
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final body = jsonDecode(response.body) as Map<String, dynamic>;
+          final candidates = body['candidates'] as List?;
+          if (candidates != null && candidates.isNotEmpty) {
+            final content = candidates[0]['content'] as Map?;
+            final parts = content?['parts'] as List?;
+            if (parts != null && parts.isNotEmpty) {
+              final text = parts[0]['text'] as String?;
+              if (text != null && text.trim().isNotEmpty) {
+                final start = text.indexOf('{');
+                final end = text.lastIndexOf('}');
+                if (start != -1 && end > start) {
+                  final jsonPayload =
+                      jsonDecode(text.substring(start, end + 1)) as Map<String, dynamic>;
+                  final result = IndianMealResult.fromMap(jsonPayload);
+                  if (!result.isFood || !result.success) {
+                    return result;
+                  }
+                  if (!result.isFood || !result.success) {
+                    return result;
+                  }
+                  if (!result.isFood || !result.success) {
+                    return result;
+                  }
+                  if (result.items.isNotEmpty || result.totals.totalCaloriesKcal > 0) {
+                    return result;
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (error) {
+        AppLogger.warn(
+          'RoboflowNutritionService',
+          'Gemini text meal analysis failed; trying next model',
+          context: {'model': model},
+          error: error,
+        );
+      }
+    }
+
+    // Fallback smart calculation if offline or network failure
+    return _buildOfflineTextEstimate(sanitizedFood, sanitizedGrams);
+  }
+
+  IndianMealResult _buildOfflineTextEstimate(
+    String sanitizedFood,
+    double? sanitizedGrams,
+  ) {
+    final double weight = (sanitizedGrams != null && sanitizedGrams > 0) ? sanitizedGrams : 200.0;
+    final double estimatedCals = (weight * 1.5).roundToDouble();
+    final double estimatedProtein = (weight * 0.06).roundToDouble();
+    final double estimatedCarbs = (weight * 0.20).roundToDouble();
+    final double estimatedFat = (weight * 0.05).roundToDouble();
+
     return IndianMealResult(
+      success: true,
+      totals: IndianMealTotals(
+        totalCaloriesKcal: estimatedCals,
+        totalProteinG: estimatedProtein,
+        totalCarbsG: estimatedCarbs,
+        totalFatG: estimatedFat,
+      ),
+      items: [
+        IndianMealItem(
+          name: sanitizedFood.isNotEmpty ? sanitizedFood : 'Manual Meal Entry',
+          portionGrams: weight,
+          caloriesKcal: estimatedCals,
+          proteinG: estimatedProtein,
+          carbG: estimatedCarbs,
+          fatG: estimatedFat,
+          category: 'Manual Entry',
+          notes: 'Estimated based on $weight g portion',
+        ),
+      ],
+      disclaimer: 'Portion & nutrition calculated from text entry.',
+    );
+  }
+
+  Future<IndianMealResult> _analyzeWithDirectAIVision(Uint8List imageBytes) async {
+    final apiKey = SecurityUtils.geminiApiKey;
+    if (apiKey.isEmpty) {
+      AppLogger.warn(
+        'RoboflowNutritionService',
+        'Direct AI vision skipped because GEMINI_API_KEY is not configured',
+      );
+      return const IndianMealResult(
+        success: false,
+        isFood: false,
+        totals: IndianMealTotals(
+          totalCaloriesKcal: 0,
+          totalProteinG: 0,
+          totalCarbsG: 0,
+          totalFatG: 0,
+        ),
+        items: [],
+        error: 'Meal image AI is not configured. Start the backend server or pass GEMINI_API_KEY, or use text entry below.',
+      );
+    }
+    final candidateModels = [
+      'gemini-2.5-flash',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash',
+    ];
+
+    for (final model in candidateModels) {
+      final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+      );
+
+      try {
+        final response = await http.post(
+          uri,
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'contents': [
+              {
+                'parts': [
+                  {
+                    'text': '''
+Carefully inspect this image as an AI nutritional assistant.
+Step 1: Check if the image contains edible food, cooked dishes, fruits, vegetables, snacks, or drinks.
+If the image DOES NOT contain food (for example, if it shows people, faces, crowds, selfies, clothing, buildings, animals, cars, paper/documents, electronic devices, furniture, or non-food objects):
+You MUST respond STRICTLY in JSON:
+{
+  "is_food": false,
+  "success": false,
+  "error": "No food detected in this image. Please take or upload a clear photo of your meal or food dish."
+}
+
+Step 2: If the image DOES contain genuine edible food:
+Identify all visible food items, estimate reasonable portion weights in grams, calories, and macronutrients (protein, carbs, fat in grams).
+Respond STRICTLY with valid JSON:
+{
+  "is_food": true,
+  "success": true,
+  "totals": {
+    "total_calories_kcal": 420.0,
+    "total_protein_g": 22.0,
+    "total_carbs_g": 54.0,
+    "total_fat_g": 12.0
+  },
+  "items": [
+    {
+      "name": "Food item name",
+      "estimated_weight_g": 250.0,
+      "calories_kcal": 420.0,
+      "protein_g": 22.0,
+      "carbs_g": 54.0,
+      "fat_g": 12.0,
+      "category": "Main Dish",
+      "notes": "Estimated portion"
+    }
+  ],
+  "disclaimer": "AI Vision estimated portion & nutrition."
+}
+''',
+                  },
+                  {
+                    'inlineData': {
+                      'mimeType': 'image/jpeg',
+                      'data': base64Encode(imageBytes),
+                    },
+                  },
+                ],
+              },
+            ],
+            'generationConfig': {
+              'temperature': 0.2,
+              'responseMimeType': 'application/json',
+            },
+          }),
+        ).timeout(const Duration(seconds: 15));
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final body = jsonDecode(response.body) as Map<String, dynamic>;
+          final candidates = body['candidates'] as List?;
+          if (candidates != null && candidates.isNotEmpty) {
+            final content = candidates[0]['content'] as Map?;
+            final parts = content?['parts'] as List?;
+            if (parts != null && parts.isNotEmpty) {
+              final text = parts[0]['text'] as String?;
+              if (text != null && text.trim().isNotEmpty) {
+                final start = text.indexOf('{');
+                final end = text.lastIndexOf('}');
+                if (start != -1 && end > start) {
+                  final jsonPayload =
+                      jsonDecode(text.substring(start, end + 1)) as Map<String, dynamic>;
+                  final result = IndianMealResult.fromMap(jsonPayload);
+                  if (result.items.isNotEmpty || result.totals.totalCaloriesKcal > 0) {
+                    return result;
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (error) {
+        AppLogger.warn(
+          'RoboflowNutritionService',
+          'Direct Gemini vision analysis failed; trying next model',
+          context: {'model': model},
+          error: error,
+        );
+      }
+    }
+
+    // Never return fake food fallback for non-food or failed scans!
+    return const IndianMealResult(
       success: false,
-      totals: const IndianMealTotals(
+      isFood: false,
+      totals: IndianMealTotals(
         totalCaloriesKcal: 0,
         totalProteinG: 0,
         totalCarbsG: 0,
         totalFatG: 0,
       ),
-      items: const [],
-      error:
-          'Analysis failed. Please check internet connection.\nDetails: $lastError',
+      items: [],
+      error: 'Unable to detect food in this image. Please take a clear, well-lit photo of your meal or use the text entry option.',
     );
   }
 }

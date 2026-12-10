@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../utils/error_formatter.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key, this.authService});
@@ -59,7 +60,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: Text(
+              ErrorFormatter.toUserMessage(
+                error,
+                context: 'ForgotPasswordScreen',
+                fallback: 'Unable to send password reset email.',
+              ),
+            ),
           ),
         );
     } finally {

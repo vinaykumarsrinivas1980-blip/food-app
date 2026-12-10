@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
@@ -87,12 +87,7 @@ class StatsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      return const Scaffold(
-        body: Center(child: Text('Please sign in to view your stats.')),
-      );
-    }
+    final user = AuthService.currentUserOrNull;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F1EC),
@@ -101,51 +96,18 @@ class StatsScreen extends StatelessWidget {
         elevation: 0,
         title: const Text('Stats & Progress'),
       ),
-      body: StreamBuilder<UserProfile?>(
-        stream: _authService.watchUserProfile(user.uid),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting &&
-              !snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final profile = snapshot.data;
-          return StreamBuilder<StepsSnapshot>(
-            stream: StepsService.instance.stepsStream,
-            builder: (context, stepsSnapshot) {
-              final stepsData = stepsSnapshot.data;
-              final stepsToday =
-                  stepsData?.status == StepsStatus.live
-                      ? stepsData?.stepsToday
-                      : null;
-              return StreamBuilder<WeeklyStepsSnapshot>(
-                stream: StepsService.instance.weeklyStepsStream,
-                builder: (context, weeklyStepsSnapshot) {
-                  final weeklySteps = weeklyStepsSnapshot.data;
-                  final dashboard = DashboardSnapshot.fromProfile(
-                    fallbackName: _displayName(profile, user),
-                    fallbackEmail: _emailAddress(profile, user),
-                    profile: profile,
-                    stepsToday: stepsToday,
-                    stepsGoal: profile?.stepsGoal,
-                    currentWeekSteps: weeklySteps?.currentWeekSteps,
-                    previousWeekSteps: weeklySteps?.previousWeekSteps,
-                  );
-
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-                    children: [
-                      WeeklyGoalCard(weeklyGoal: dashboard.weeklyGoal),
-                      const SizedBox(height: 18),
-                      ProgressTrackingCard(progress: dashboard.progress),
-                    ],
-                  );
-                },
-              );
-            },
-          );
-        },
-      ),
+      body: user == null
+          ? _buildStatsBody(profile: null, user: null)
+          : StreamBuilder<UserProfile?>(
+              stream: _authService.watchUserProfile(user.uid),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return _buildStatsBody(profile: snapshot.data, user: user);
+              },
+            ),
       bottomNavigationBar: showBottomNav
           ? DashboardNavigationBar(
               currentIndex: 3,
@@ -162,23 +124,65 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  String _displayName(UserProfile? profile, User user) {
+  Widget _buildStatsBody({
+    required UserProfile? profile,
+    required User? user,
+  }) {
+    return StreamBuilder<StepsSnapshot>(
+      stream: StepsService.instance.stepsStream,
+      initialData: StepsService.instance.currentSnapshot,
+      builder: (context, stepsSnapshot) {
+        final stepsData = stepsSnapshot.data;
+        final stepsToday =
+            stepsData?.status == StepsStatus.live ? stepsData?.stepsToday : null;
+        return StreamBuilder<WeeklyStepsSnapshot>(
+          stream: StepsService.instance.weeklyStepsStream,
+          initialData: StepsService.instance.currentWeeklySnapshot,
+          builder: (context, weeklyStepsSnapshot) {
+            final weeklySteps = weeklyStepsSnapshot.data;
+            final dashboard = DashboardSnapshot.fromProfile(
+              fallbackName: _displayName(profile, user),
+              fallbackEmail: _emailAddress(profile, user),
+              profile: profile,
+              stepsToday: stepsToday,
+              stepsGoal: profile?.stepsGoal,
+              currentWeekSteps: weeklySteps?.currentWeekSteps,
+              previousWeekSteps: weeklySteps?.previousWeekSteps,
+            );
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+              children: [
+                WeeklyGoalCard(weeklyGoal: dashboard.weeklyGoal),
+                const SizedBox(height: 18),
+                ProgressTrackingCard(progress: dashboard.progress),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _displayName(UserProfile? profile, User? user) {
     final name = profile?.name?.trim();
     if (name != null && name.isNotEmpty) {
       return name;
     }
 
-    final email = user.email ?? profile?.email ?? '';
+    final email = user?.email ?? profile?.email ?? '';
     if (email.isEmpty || !email.contains('@')) {
-      return 'there';
+      return user == null ? 'Guest' : 'there';
     }
 
     return email.split('@').first;
   }
 
-  String _emailAddress(UserProfile? profile, User user) {
+  String _emailAddress(UserProfile? profile, User? user) {
     final storedEmail = profile?.email.trim() ?? '';
-    final email = storedEmail.isNotEmpty ? storedEmail : (user.email ?? '');
-    return email.isEmpty ? 'No email saved yet.' : email;
+    final email = storedEmail.isNotEmpty ? storedEmail : (user?.email ?? '');
+    return email.isEmpty
+        ? (user == null ? 'Guest preview' : 'No email saved yet.')
+        : email;
   }
 }

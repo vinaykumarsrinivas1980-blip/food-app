@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_logger.dart';
+
 class WeightEntry {
   const WeightEntry({required this.date, required this.weight});
 
@@ -110,7 +112,8 @@ class WeightService {
           .whereType<WeightEntry>()
           .toList()
         ..sort((a, b) => a.date.compareTo(b.date));
-    } catch (_) {
+    } catch (error) {
+      AppLogger.warn('WeightService', 'Failed to decode weight logs', error: error);
       return [];
     }
   }

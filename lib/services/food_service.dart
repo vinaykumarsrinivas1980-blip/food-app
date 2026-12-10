@@ -9,6 +9,8 @@ import '../data/scan_food_item_seed.dart';
 import '../data/theseus_food_seed.dart';
 import '../models/food_detection_result.dart';
 import '../models/food_item.dart';
+import '../utils/app_logger.dart';
+import '../utils/security_utils.dart';
 import 'detection/food_detector.dart';
 import 'detection/gemini_food_detector.dart';
 import 'food_catalog_service.dart';
@@ -174,7 +176,11 @@ class FoodService {
         _client = client ?? http.Client(),
         _foodVisionApiBaseUrl =
             foodVisionApiBaseUrl ?? _defaultFoodVisionApiBaseUrl,
-        _geminiApiKey = geminiApiKey ?? _defaultGeminiApiKey,
+        _geminiApiKey = (geminiApiKey != null && geminiApiKey.trim().isNotEmpty)
+            ? geminiApiKey.trim()
+            : (_defaultGeminiApiKey.isNotEmpty
+                  ? _defaultGeminiApiKey
+                  : SecurityUtils.geminiApiKey),
         _geminiModel = geminiModel ?? _defaultGeminiModel,
         _cloudDetector = cloudDetector ??
             GeminiFoodDetector(
@@ -194,7 +200,7 @@ class FoodService {
   );
   static const String _defaultGeminiApiKey = String.fromEnvironment(
     'GEMINI_API_KEY',
-    defaultValue: 'AIzaSyBSR3dGWWvSJWo488vVX565d0_1jPHFc1k',
+    defaultValue: '',
   );
   static const String _defaultGeminiModel = 'gemini-2.5-flash';
 
@@ -617,20 +623,34 @@ Rules:
     if (_hasFoodVisionBackend) {
       try {
         apiResult = await _analyzeWithFoodVisionBackend(imagePath);
-      } catch (_) {}
+      } catch (error) {
+        AppLogger.warn(
+          'FoodService',
+          'Food vision backend request failed',
+          error: error,
+        );
+      }
     }
 
     if (apiResult == null && _hasGeminiApi) {
       try {
         apiResult = await _analyzeWithGemini(imagePath);
-      } catch (_) {}
+      } catch (error) {
+        AppLogger.warn(
+          'FoodService',
+          'Direct Gemini image analysis failed',
+          error: error,
+        );
+      }
     }
 
     FoodAnalysisResult? localResult;
     if (_useLocalModelFallback) {
       try {
         localResult = await _analyzeWithLocalModels(imagePath);
-      } catch (_) {}
+      } catch (error) {
+        AppLogger.debug('FoodService', 'Local model fallback skipped: $error');
+      }
     }
 
     if (apiResult != null && localResult != null) {
@@ -832,7 +852,8 @@ Rules:
       return Map<String, dynamic>.from(
         jsonDecode(trimmed) as Map<String, dynamic>,
       );
-    } catch (_) {
+    } catch (error) {
+      AppLogger.debug('FoodService', 'Attempting bracketed JSON extraction: $error');
       final start = trimmed.indexOf('{');
       final end = trimmed.lastIndexOf('}');
       if (start == -1 || end == -1 || end <= start) {

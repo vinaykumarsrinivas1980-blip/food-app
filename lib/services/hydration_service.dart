@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../utils/app_logger.dart';
+
 class HydrationSnapshot {
   const HydrationSnapshot({
     required this.todayLiters,
@@ -35,6 +37,22 @@ class HydrationService {
   Stream<HydrationSnapshot> get hydrationStream {
     _ensureStarted();
     return _controller.stream;
+  }
+
+  HydrationSnapshot get currentSnapshot {
+    _ensureStarted();
+    final now = DateTime.now();
+    final todayKey = _dateKey(now);
+    final todayLiters = _dailyTotals[todayKey] ?? 0;
+    final lastSeven = _computeLastSevenDays(now);
+    final sum = lastSeven.fold<double>(0, (total, value) => total + value);
+    final average = lastSeven.isEmpty ? 0.0 : sum / lastSeven.length;
+    return HydrationSnapshot(
+      todayLiters: todayLiters,
+      goalLiters: _goalLiters,
+      weeklyAverageLiters: average,
+      lastUpdated: now,
+    );
   }
 
   Future<void> addWater(double liters) async {
@@ -100,7 +118,8 @@ class HydrationService {
         (key, value) =>
             MapEntry(key.toString(), (value as num?)?.toDouble() ?? 0),
       );
-    } catch (_) {
+    } catch (error) {
+      AppLogger.warn('HydrationService', 'Failed to decode daily water totals', error: error);
       return {};
     }
   }

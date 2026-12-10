@@ -89,49 +89,53 @@ class _HealthBandScreenState extends State<HealthBandScreen>
       appBar: AppBar(
         title: const Text(
           'ESP32 Health Band',
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black87),
         actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: _data.isConnected
-                  ? (_data.isSimulating ? Colors.cyan.shade100 : Colors.teal.shade100)
-                  : Colors.red.shade100,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
+          Flexible(
+            flex: 0,
+            child: Container(
+              margin: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
                 color: _data.isConnected
-                    ? (_data.isSimulating ? Colors.cyan : Colors.teal)
-                    : Colors.red.shade300,
+                    ? (_data.isSimulating ? Colors.cyan.shade100 : Colors.teal.shade100)
+                    : Colors.red.shade100,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: _data.isConnected
+                      ? (_data.isSimulating ? Colors.cyan : Colors.teal)
+                      : Colors.red.shade300,
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 4,
-                  backgroundColor: _data.isConnected
-                      ? (_data.isSimulating ? Colors.cyan.shade800 : Colors.teal.shade800)
-                      : Colors.red.shade800,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _data.isConnected
-                      ? (_data.isSimulating ? 'Simulator' : 'BLE Connected')
-                      : 'Disconnected',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _data.isConnected
-                        ? (_data.isSimulating ? Colors.cyan.shade900 : Colors.teal.shade900)
-                        : Colors.red.shade900,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: 4,
+                    backgroundColor: _data.isConnected
+                        ? (_data.isSimulating ? Colors.cyan.shade800 : Colors.teal.shade800)
+                        : Colors.red.shade800,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Text(
+                    _data.isConnected
+                        ? (_data.isSimulating ? 'Simulator' : 'BLE Connected')
+                        : 'Disconnected',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _data.isConnected
+                          ? (_data.isSimulating ? Colors.cyan.shade900 : Colors.teal.shade900)
+                          : Colors.red.shade900,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -192,11 +196,15 @@ class _HealthBandScreenState extends State<HealthBandScreen>
               children: [
                 const Icon(Icons.watch_rounded, color: Colors.teal),
                 const SizedBox(width: 8),
-                Text(
-                  _data.deviceName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    _data.deviceName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -205,12 +213,13 @@ class _HealthBandScreenState extends State<HealthBandScreen>
             Row(
               children: [
                 Expanded(
+                  flex: 3,
                   child: ElevatedButton.icon(
                     onPressed: _onConnectPressed,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.teal,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -219,36 +228,47 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                       _data.isConnected && !_data.isSimulating
                           ? Icons.bluetooth_disabled_rounded
                           : Icons.bluetooth_searching_rounded,
+                      size: 18,
                     ),
-                    label: Text(
-                      _data.isConnected && !_data.isSimulating
-                          ? 'Disconnect'
-                          : 'Scan & Connect',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _data.isConnected && !_data.isSimulating
+                            ? 'Disconnect'
+                            : 'Scan & Connect',
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
-                OutlinedButton.icon(
-                  onPressed: _onSimulatorPressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor:
-                        _data.isSimulating ? Colors.cyan.shade900 : Colors.black87,
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedButton.icon(
+                    onPressed: _onSimulatorPressed,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor:
+                          _data.isSimulating ? Colors.cyan.shade900 : Colors.black87,
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      side: BorderSide(
+                        color: _data.isSimulating
+                            ? Colors.cyan
+                            : Colors.grey.shade400,
+                      ),
                     ),
-                    side: BorderSide(
-                      color: _data.isSimulating
-                          ? Colors.cyan
-                          : Colors.grey.shade400,
+                    icon: Icon(
+                      _data.isSimulating ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                      color: _data.isSimulating ? Colors.cyan : Colors.teal,
+                      size: 18,
+                    ),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_data.isSimulating ? 'Stop Sim' : 'Demo Sim'),
                     ),
                   ),
-                  icon: Icon(
-                    _data.isSimulating ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                    color: _data.isSimulating ? Colors.cyan : Colors.teal,
-                  ),
-                  label: Text(_data.isSimulating ? 'Stop Sim' : 'Demo Sim'),
                 ),
               ],
             ),
@@ -282,36 +302,46 @@ class _HealthBandScreenState extends State<HealthBandScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  ScaleTransition(
-                    scale: _pulseAnimation,
-                    child: const Icon(Icons.favorite_rounded, color: Color(0xFFFF3B5C), size: 22),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Real-Time Heart Rate',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+              Expanded(
+                child: Row(
+                  children: [
+                    ScaleTransition(
+                      scale: _pulseAnimation,
+                      child: const Icon(Icons.favorite_rounded, color: Color(0xFFFF3B5C), size: 22),
                     ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF3B5C).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFF3B5C).withValues(alpha: 0.4)),
+                    const SizedBox(width: 8),
+                    const Flexible(
+                      child: Text(
+                        'Real-Time Heart Rate',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  '${_data.bpm > 0 ? _data.bpm : "--"} BPM',
-                  style: const TextStyle(
-                    color: Color(0xFFFF3B5C),
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'monospace',
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF3B5C).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFF3B5C).withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    '${_data.bpm > 0 ? _data.bpm : "--"} BPM',
+                    style: const TextStyle(
+                      color: Color(0xFFFF3B5C),
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'monospace',
+                    ),
                   ),
                 ),
               ),
@@ -353,28 +383,35 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                 child: const Icon(Icons.water_drop_rounded, color: Colors.cyan),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'SpO2 Saturation',
-                style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+              const Expanded(
+                child: Text(
+                  'SpO2 Saturation',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '${_data.spo2 > 0 ? _data.spo2 : "--"}',
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${_data.spo2 > 0 ? _data.spo2 : "--"}',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Text('%', style: TextStyle(fontSize: 14, color: Colors.black54)),
-            ],
+                const SizedBox(width: 4),
+                const Text('%', style: TextStyle(fontSize: 14, color: Colors.black54)),
+              ],
+            ),
           ),
           const SizedBox(height: 6),
           Container(
@@ -419,19 +456,26 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                 child: const Icon(Icons.directions_walk_rounded, color: Colors.teal),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Band Steps',
-                style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+              const Expanded(
+                child: Text(
+                  'Band Steps',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            '${_data.steps}',
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${_data.steps}',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -459,34 +503,45 @@ class _HealthBandScreenState extends State<HealthBandScreen>
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
-            children: [
-              const Text('Active Burn', style: TextStyle(fontSize: 12, color: Colors.black54)),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 18),
-                  const SizedBox(width: 4),
-                  Text('$calories kcal', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                ],
-              ),
-            ],
+          Expanded(
+            child: Column(
+              children: [
+                const Text('Active Burn', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 18),
+                      const SizedBox(width: 4),
+                      Text('$calories kcal', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           Container(height: 30, width: 1, color: Colors.grey.shade300),
-          Column(
-            children: [
-              const Text('Est. Distance', style: TextStyle(fontSize: 12, color: Colors.black54)),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.map_rounded, color: Colors.blue, size: 18),
-                  const SizedBox(width: 4),
-                  Text('$distanceKm km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                ],
-              ),
-            ],
+          Expanded(
+            child: Column(
+              children: [
+                const Text('Est. Distance', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.map_rounded, color: Colors.blue, size: 18),
+                      const SizedBox(width: 4),
+                      Text('$distanceKm km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -538,8 +593,26 @@ class _HealthBandScreenState extends State<HealthBandScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-          Text(val, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'monospace')),
+          Flexible(
+            flex: 2,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            flex: 3,
+            child: Text(
+              val,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'monospace'),
+            ),
+          ),
         ],
       ),
     );

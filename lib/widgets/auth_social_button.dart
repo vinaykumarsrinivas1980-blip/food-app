@@ -14,6 +14,10 @@ class AuthSocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = brand == AuthSocialBrand.google
+        ? 'Continue with Google'
+        : 'Continue with Facebook';
+
     final button = Container(
       width: 48,
       height: 48,
@@ -39,16 +43,18 @@ class AuthSocialButton extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) {
-      return button;
-    }
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: button,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: button,
+      ),
     );
   }
+
   String _assetPath(AuthSocialBrand brand) {
     switch (brand) {
       case AuthSocialBrand.facebook:

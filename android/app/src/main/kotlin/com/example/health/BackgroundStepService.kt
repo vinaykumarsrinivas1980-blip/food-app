@@ -160,7 +160,11 @@ class BackgroundStepService : Service(), SensorEventListener {
         fun start(context: Context) {
             BackgroundStepStore.setBackgroundEnabled(context, true)
             val intent = Intent(context, BackgroundStepService::class.java)
-            ContextCompat.startForegroundService(context, intent)
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: Throwable) {
+                android.util.Log.w("BackgroundStepService", "Failed to start foreground service: ${e.message}")
+            }
         }
 
         fun stop(context: Context) {
