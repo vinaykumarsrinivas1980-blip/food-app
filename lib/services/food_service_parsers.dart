@@ -144,10 +144,9 @@ Rules:
       }
 
       final confidence = _parseGeminiConfidence(candidate['confidence']);
-      final nutrition =
-          candidate['nutrition'] is Map
-              ? Map<String, dynamic>.from(candidate['nutrition'] as Map)
-              : const <String, dynamic>{};
+      final nutrition = candidate['nutrition'] is Map
+          ? Map<String, dynamic>.from(candidate['nutrition'] as Map)
+          : const <String, dynamic>{};
       final estimatedCalories = _parseBackendCalories(nutrition);
       final catalogMatch = _resolveCatalogCandidate(rawName);
       final fallbackCatalogMatch = _isFallbackCatalogItem(catalogMatch);
@@ -255,5 +254,4 @@ Rules:
       );
     return ranked;
   }
-
 }

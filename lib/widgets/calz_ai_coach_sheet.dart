@@ -39,7 +39,8 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
 
   Future<void> _loadInitialSummary() async {
     setState(() => _isLoading = true);
-    final summary = await CalzAICoachService.instance.generateDailyHealthSummary();
+    final summary = await CalzAICoachService.instance
+        .generateDailyHealthSummary();
     if (!mounted) return;
     setState(() {
       _isLoading = false;
@@ -62,7 +63,9 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
     }
 
     setState(() {
-      _messages.add(CalzChatMessage(text: text, isUser: true, timestamp: DateTime.now()));
+      _messages.add(
+        CalzChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
+      );
       _isLoading = true;
     });
 
@@ -74,7 +77,13 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
 
     setState(() {
       _isLoading = false;
-      _messages.add(CalzChatMessage(text: response, isUser: false, timestamp: DateTime.now()));
+      _messages.add(
+        CalzChatMessage(
+          text: response,
+          isUser: false,
+          timestamp: DateTime.now(),
+        ),
+      );
     });
 
     _scrollToBottom();
@@ -147,13 +156,19 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
                       SizedBox(height: 2),
                       Text(
                         'Personalized insights & daily advice',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF6F6A64)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6F6A64),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF111111)),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Color(0xFF111111),
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -167,13 +182,31 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Row(
               children: [
-                _buildPromptChip('🍽️ What to eat for dinner?', () => _handleSendMessage('What should I eat for dinner tonight?')),
+                _buildPromptChip(
+                  '🍽️ What to eat for dinner?',
+                  () => _handleSendMessage(
+                    'What should I eat for dinner tonight?',
+                  ),
+                ),
                 const SizedBox(width: 8),
-                _buildPromptChip('🏃 Am I on track with steps?', () => _handleSendMessage('Am I on track for my step goal today?')),
+                _buildPromptChip(
+                  '🏃 Am I on track with steps?',
+                  () => _handleSendMessage(
+                    'Am I on track for my step goal today?',
+                  ),
+                ),
                 const SizedBox(width: 8),
-                _buildPromptChip('💧 Hydration status', () => _handleSendMessage('How is my hydration today?')),
+                _buildPromptChip(
+                  '💧 Hydration status',
+                  () => _handleSendMessage('How is my hydration today?'),
+                ),
                 const SizedBox(width: 8),
-                _buildPromptChip('⌚ Check ESP32 Vitals', () => _handleSendMessage('Summarize my ESP32 heart rate and health readings.')),
+                _buildPromptChip(
+                  '⌚ Check ESP32 Vitals',
+                  () => _handleSendMessage(
+                    'Summarize my ESP32 heart rate and health readings.',
+                  ),
+                ),
               ],
             ),
           ),
@@ -195,13 +228,19 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
           // Loading indicator
           if (_isLoading)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 8.0,
+              ),
               child: Row(
                 children: const [
                   SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFF7A59)),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFFFF7A59),
+                    ),
                   ),
                   SizedBox(width: 10),
                   Expanded(
@@ -209,7 +248,11 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
                       'Calz AI is thinking...',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: Color(0xFF6F6A64), fontStyle: FontStyle.italic),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF6F6A64),
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
                 ],
@@ -238,14 +281,20 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
                     onSubmitted: (_) => _handleSendMessage(),
                     decoration: InputDecoration(
                       hintText: 'Ask Calz AI anything about your health...',
-                      hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9E9991)),
+                      hintStyle: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF9E9991),
+                      ),
                       filled: true,
                       fillColor: const Color(0xFFF4F1EC),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20),
                         borderSide: BorderSide.none,
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -254,7 +303,11 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
                   onPressed: () => _handleSendMessage(),
                   backgroundColor: const Color(0xFFFF7A59),
                   elevation: 2,
-                  child: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                  child: const Icon(
+                    Icons.send_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ],
             ),
@@ -266,7 +319,14 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
 
   Widget _buildPromptChip(String label, VoidCallback onTap) {
     return ActionChip(
-      label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111111))),
+      label: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111111),
+        ),
+      ),
       backgroundColor: Colors.white,
       side: const BorderSide(color: Color(0xFFE0D8CE)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -279,14 +339,20 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
             const CircleAvatar(
               radius: 16,
               backgroundColor: Color(0xFFFFF0E6),
-              child: Icon(Icons.auto_awesome_rounded, size: 16, color: Color(0xFFFF7A59)),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: Color(0xFFFF7A59),
+              ),
             ),
             const SizedBox(width: 8),
           ],

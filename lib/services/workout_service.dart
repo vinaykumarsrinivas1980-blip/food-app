@@ -6,15 +6,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_logger.dart';
 
 class WorkoutSession {
-  const WorkoutSession({required this.startTime, required this.durationMinutes});
+  const WorkoutSession({
+    required this.startTime,
+    required this.durationMinutes,
+  });
 
   final DateTime startTime;
   final int durationMinutes;
 
   Map<String, dynamic> toJson() => {
-        'startTime': startTime.toIso8601String(),
-        'durationMinutes': durationMinutes,
-      };
+    'startTime': startTime.toIso8601String(),
+    'durationMinutes': durationMinutes,
+  };
 
   static WorkoutSession? fromJson(Map<String, dynamic> json) {
     final startRaw = json['startTime'];
@@ -138,11 +141,11 @@ class WorkoutService {
         ? 0
         : now.difference(_activeStart!).inSeconds;
     final activeMinutes = _activeStart == null ? 0 : activeSeconds ~/ 60;
-    final displayMinutes =
-        _activeStart != null ? todayMinutes + activeMinutes : todayMinutes;
+    final displayMinutes = _activeStart != null
+        ? todayMinutes + activeMinutes
+        : todayMinutes;
     final intensityLabel = _intensityLabel(displayMinutes);
-    final logs = _sessions
-        .reversed
+    final logs = _sessions.reversed
         .take(3)
         .map((session) {
           final date = session.startTime;
@@ -201,7 +204,11 @@ class WorkoutService {
           .whereType<WorkoutSession>()
           .toList();
     } catch (error) {
-      AppLogger.warn('WorkoutService', 'Failed to decode workout sessions', error: error);
+      AppLogger.warn(
+        'WorkoutService',
+        'Failed to decode workout sessions',
+        error: error,
+      );
       return [];
     }
   }

@@ -36,25 +36,25 @@ class FoodLogEntry {
   final String? photoBase64;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'timestamp': timestamp.toIso8601String(),
-        'name': name,
-        'calories': calories,
-        'proteinG': proteinG,
-        'carbsG': carbsG,
-        'fatG': fatG,
-        'portionGrams': portionGrams,
-        'itemsSummary': itemsSummary,
-        'photoPath': photoPath,
-        'photoBase64': photoBase64,
-      };
+    'id': id,
+    'timestamp': timestamp.toIso8601String(),
+    'name': name,
+    'calories': calories,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatG': fatG,
+    'portionGrams': portionGrams,
+    'itemsSummary': itemsSummary,
+    'photoPath': photoPath,
+    'photoBase64': photoBase64,
+  };
 
   static FoodLogEntry fromJson(Map<String, dynamic> json) {
     return FoodLogEntry(
       id: json['id']?.toString() ?? '',
       timestamp:
           DateTime.tryParse(json['timestamp']?.toString() ?? '') ??
-              DateTime.now(),
+          DateTime.now(),
       name: json['name']?.toString() ?? '',
       calories: (json['calories'] as num?)?.toDouble(),
       proteinG: (json['proteinG'] as num?)?.toDouble(),
@@ -96,11 +96,14 @@ class FoodLogService {
 
   List<FoodLogEntry> getEntriesForDate(DateTime date) {
     _ensureLoaded();
-    return _entries.where((entry) =>
-      entry.timestamp.year == date.year &&
-      entry.timestamp.month == date.month &&
-      entry.timestamp.day == date.day
-    ).toList();
+    return _entries
+        .where(
+          (entry) =>
+              entry.timestamp.year == date.year &&
+              entry.timestamp.month == date.month &&
+              entry.timestamp.day == date.day,
+        )
+        .toList();
   }
 
   List<FoodLogEntry> getTodayEntries() {
@@ -122,12 +125,7 @@ class FoodLogService {
       fat += entry.fatG ?? (c * 0.25 / 9.0);
     }
 
-    return {
-      'calories': cals,
-      'protein': protein,
-      'carbs': carbs,
-      'fat': fat,
-    };
+    return {'calories': cals, 'protein': protein, 'carbs': carbs, 'fat': fat};
   }
 
   Map<String, double> getTodayMacros() {
@@ -160,7 +158,9 @@ class FoodLogService {
   }) async {
     await _ensureLoaded();
     final sanitizedName = SecurityUtils.sanitizeInput(name);
-    final sanitizedSummary = itemsSummary != null ? SecurityUtils.sanitizeInput(itemsSummary) : null;
+    final sanitizedSummary = itemsSummary != null
+        ? SecurityUtils.sanitizeInput(itemsSummary)
+        : null;
     final trimmedPhotoPath = photoPath?.trim();
 
     String? base64Str;
@@ -174,11 +174,17 @@ class FoodLogService {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       timestamp: DateTime.now(),
       name: sanitizedName.isNotEmpty ? sanitizedName : 'Meal Entry',
-      calories: calories != null ? SecurityUtils.sanitizeNumeric(calories) : null,
-      proteinG: proteinG != null ? SecurityUtils.sanitizeNumeric(proteinG) : null,
+      calories: calories != null
+          ? SecurityUtils.sanitizeNumeric(calories)
+          : null,
+      proteinG: proteinG != null
+          ? SecurityUtils.sanitizeNumeric(proteinG)
+          : null,
       carbsG: carbsG != null ? SecurityUtils.sanitizeNumeric(carbsG) : null,
       fatG: fatG != null ? SecurityUtils.sanitizeNumeric(fatG) : null,
-      portionGrams: portionGrams != null ? SecurityUtils.sanitizeNumeric(portionGrams) : null,
+      portionGrams: portionGrams != null
+          ? SecurityUtils.sanitizeNumeric(portionGrams)
+          : null,
       itemsSummary: sanitizedSummary,
       photoPath: trimmedPhotoPath,
       photoBase64: base64Str,
@@ -215,19 +221,21 @@ class FoodLogService {
     for (final e in _entries) {
       if (e.photoBase64 != null && e.photoBase64!.length > 100000) {
         modified = true;
-        cleaned.add(FoodLogEntry(
-          id: e.id,
-          timestamp: e.timestamp,
-          name: e.name,
-          calories: e.calories,
-          proteinG: e.proteinG,
-          carbsG: e.carbsG,
-          fatG: e.fatG,
-          portionGrams: e.portionGrams,
-          itemsSummary: e.itemsSummary,
-          photoPath: e.photoPath,
-          photoBase64: null,
-        ));
+        cleaned.add(
+          FoodLogEntry(
+            id: e.id,
+            timestamp: e.timestamp,
+            name: e.name,
+            calories: e.calories,
+            proteinG: e.proteinG,
+            carbsG: e.carbsG,
+            fatG: e.fatG,
+            portionGrams: e.portionGrams,
+            itemsSummary: e.itemsSummary,
+            photoPath: e.photoPath,
+            photoBase64: null,
+          ),
+        );
       } else {
         cleaned.add(e);
       }
@@ -246,7 +254,11 @@ class FoodLogService {
       final raw = jsonEncode(_entries.map((entry) => entry.toJson()).toList());
       await prefs.setString(_entriesKey, raw);
     } catch (error) {
-      AppLogger.warn('FoodLogService', 'Failed to persist food log entries', error: error);
+      AppLogger.warn(
+        'FoodLogService',
+        'Failed to persist food log entries',
+        error: error,
+      );
     }
   }
 
@@ -265,7 +277,11 @@ class FoodLogService {
           .where((entry) => entry.name.trim().isNotEmpty)
           .toList(growable: false);
     } catch (error) {
-      AppLogger.warn('FoodLogService', 'Failed to decode stored food log entries', error: error);
+      AppLogger.warn(
+        'FoodLogService',
+        'Failed to decode stored food log entries',
+        error: error,
+      );
       return [];
     }
   }
@@ -286,7 +302,11 @@ class FoodLogService {
       }
       return _createThumbnailBase64(bytes);
     } catch (error) {
-      AppLogger.warn('FoodLogService', 'Failed to read meal photo file', error: error);
+      AppLogger.warn(
+        'FoodLogService',
+        'Failed to read meal photo file',
+        error: error,
+      );
       return null;
     }
   }

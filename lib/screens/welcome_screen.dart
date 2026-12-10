@@ -74,11 +74,15 @@ class WelcomeScreen extends StatelessWidget {
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () {
-                                Navigator.of(context).pushNamed(AppRoutes.login);
+                                Navigator.of(
+                                  context,
+                                ).pushNamed(AppRoutes.login);
                               },
                               style: ElevatedButton.styleFrom(
                                 elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 backgroundColor: const Color(0xFF3D5BDB),
                                 foregroundColor: Colors.white,
                                 shape: const StadiumBorder(),
@@ -98,7 +102,9 @@ class WelcomeScreen extends StatelessWidget {
                                 );
                               },
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 foregroundColor: Colors.white,
                                 side: BorderSide(
                                   color: Colors.white.withValues(alpha: 0.7),

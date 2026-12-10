@@ -26,7 +26,11 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
     final todayIndex = _now.weekday % 7;
 
     return List.generate(7, (index) {
-      final dayDate = DateTime(sunday.year, sunday.month, sunday.day).add(Duration(days: index));
+      final dayDate = DateTime(
+        sunday.year,
+        sunday.month,
+        sunday.day,
+      ).add(Duration(days: index));
       var dayCals = 0.0;
       for (final e in entries) {
         if (e.timestamp.year == dayDate.year &&
@@ -60,7 +64,7 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
       'September',
       'October',
       'November',
-      'December'
+      'December',
     ];
     return months[month - 1];
   }
@@ -73,7 +77,7 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
       'Thursday',
       'Friday',
       'Saturday',
-      'Sunday'
+      'Sunday',
     ];
     return days[weekday - 1];
   }
@@ -86,15 +90,22 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
       builder: (context, snapshot) {
         final entries = snapshot.data ?? const [];
         final sunday = _now.subtract(Duration(days: _now.weekday % 7));
-        final selectedDate = DateTime(sunday.year, sunday.month, sunday.day).add(Duration(days: _selectedDayIndex));
+        final selectedDate = DateTime(
+          sunday.year,
+          sunday.month,
+          sunday.day,
+        ).add(Duration(days: _selectedDayIndex));
         final isViewingToday = _selectedDayIndex == (_now.weekday % 7);
 
         // Filter calories and macros strictly for the selected day (tracks that day only, matching steps tracking!)
-        final dayEntries = entries.where((e) =>
-          e.timestamp.year == selectedDate.year &&
-          e.timestamp.month == selectedDate.month &&
-          e.timestamp.day == selectedDate.day
-        ).toList();
+        final dayEntries = entries
+            .where(
+              (e) =>
+                  e.timestamp.year == selectedDate.year &&
+                  e.timestamp.month == selectedDate.month &&
+                  e.timestamp.day == selectedDate.day,
+            )
+            .toList();
 
         var totalCalories = 0.0;
         var totalCarbs = 0.0;
@@ -148,7 +159,9 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                isViewingToday ? 'Today' : _fullDayName(selectedDate.weekday),
+                                isViewingToday
+                                    ? 'Today'
+                                    : _fullDayName(selectedDate.weekday),
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -201,7 +214,10 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                           return Expanded(
                             child: Container(
                               margin: const EdgeInsets.symmetric(horizontal: 2),
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(20),
@@ -221,7 +237,8 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -269,9 +286,13 @@ class _CalzHomeScreenViewState extends State<CalzHomeScreenView> {
 
                         return Expanded(
                           child: GestureDetector(
-                            onTap: () => setState(() => _selectedDayIndex = index),
+                            onTap: () =>
+                                setState(() => _selectedDayIndex = index),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                                vertical: 6,
+                              ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,

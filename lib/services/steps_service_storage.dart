@@ -14,7 +14,11 @@ extension _StepsServiceStorage on StepsService {
         (key, value) => MapEntry(key.toString(), (value as num?)?.toInt() ?? 0),
       );
     } catch (error) {
-      AppLogger.warn('StepsService', 'Failed to decode daily step totals', error: error);
+      AppLogger.warn(
+        'StepsService',
+        'Failed to decode daily step totals',
+        error: error,
+      );
       return {};
     }
   }
@@ -68,11 +72,7 @@ extension _StepsServiceStorage on StepsService {
     return result;
   }
 
-  List<int> _loadHourlySteps(
-    String? raw,
-    String? rawDate,
-    String today,
-  ) {
+  List<int> _loadHourlySteps(String? raw, String? rawDate, String today) {
     if (raw == null || raw.trim().isEmpty) {
       return List<int>.filled(24, 0);
     }
@@ -109,11 +109,16 @@ extension _StepsServiceStorage on StepsService {
 
     final now = DateTime.now();
     final todayKey = _formatDate(now);
-    _dailyTotals = _loadDailyTotals(prefs.getString(StepsService._dailyTotalsKey));
+    _dailyTotals = _loadDailyTotals(
+      prefs.getString(StepsService._dailyTotalsKey),
+    );
     final storedDailyTotals = Map<String, int>.from(_dailyTotals);
     _pruneDailyTotals(todayKey);
     if (!mapEquals(storedDailyTotals, _dailyTotals)) {
-      await prefs.setString(StepsService._dailyTotalsKey, jsonEncode(_dailyTotals));
+      await prefs.setString(
+        StepsService._dailyTotalsKey,
+        jsonEncode(_dailyTotals),
+      );
     }
     _hourlySteps = _loadHourlySteps(
       prefs.getString(StepsService._hourlyKey),
@@ -122,20 +127,18 @@ extension _StepsServiceStorage on StepsService {
     );
 
     final hasBaselineToday =
-        _baseline != null &&
-        _baselineDate == todayKey &&
-        _lastSteps != null;
-    final initialSteps =
-        hasBaselineToday
-            ? _applyCalibration(
-              (_lastSteps! - (_baseline ?? 0)).clamp(0, 999999),
-            )
-            : (_dailyTotals[todayKey] ?? 0);
+        _baseline != null && _baselineDate == todayKey && _lastSteps != null;
+    final initialSteps = hasBaselineToday
+        ? _applyCalibration((_lastSteps! - (_baseline ?? 0)).clamp(0, 999999))
+        : (_dailyTotals[todayKey] ?? 0);
 
     final currentSum = _hourlySteps.fold<int>(0, (s, v) => s + v);
     if (initialSteps > currentSum) {
       _hourlySteps[now.hour] =
-          (_hourlySteps[now.hour] + (initialSteps - currentSum)).clamp(0, 999999);
+          (_hourlySteps[now.hour] + (initialSteps - currentSum)).clamp(
+            0,
+            999999,
+          );
     }
 
     _controller.add(
@@ -161,9 +164,14 @@ extension _StepsServiceStorage on StepsService {
     }
 
     try {
-      await StepsService._backgroundChannel.invokeMethod<void>('startBackgroundTracking');
+      await StepsService._backgroundChannel.invokeMethod<void>(
+        'startBackgroundTracking',
+      );
     } catch (error) {
-      AppLogger.debug('StepsService', 'Background tracking channel unavailable: $error');
+      AppLogger.debug(
+        'StepsService',
+        'Background tracking channel unavailable: $error',
+      );
     }
   }
 }

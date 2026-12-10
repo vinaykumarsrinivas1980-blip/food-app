@@ -51,8 +51,7 @@ class FoodDetectionResult {
 
   String get displayName => catalogMatch?.name ?? foodName;
 
-  double get displayCalories =>
-      catalogMatch?.calories.toDouble() ?? calories;
+  double get displayCalories => catalogMatch?.calories.toDouble() ?? calories;
 
   FoodDetectionResult copyWith({
     String? foodName,

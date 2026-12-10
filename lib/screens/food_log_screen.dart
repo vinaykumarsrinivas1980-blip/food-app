@@ -213,7 +213,11 @@ class _FoodLogCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hour = entry.timestamp.hour == 0 ? 12 : (entry.timestamp.hour > 12 ? entry.timestamp.hour - 12 : entry.timestamp.hour);
+    final hour = entry.timestamp.hour == 0
+        ? 12
+        : (entry.timestamp.hour > 12
+              ? entry.timestamp.hour - 12
+              : entry.timestamp.hour);
     final minute = entry.timestamp.minute.toString().padLeft(2, '0');
     final ampm = entry.timestamp.hour >= 12 ? 'PM' : 'AM';
     final timeStr = '$hour:$minute $ampm';
@@ -263,20 +267,38 @@ class _FoodLogCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (entry.proteinG != null || entry.carbsG != null || entry.fatG != null) ...[
+                    if (entry.proteinG != null ||
+                        entry.carbsG != null ||
+                        entry.fatG != null) ...[
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
                         children: [
                           if (entry.proteinG != null)
-                            _buildMiniChip('${entry.proteinG!.toStringAsFixed(1)}g P', const Color(0xFF1565C0), const Color(0xFFF0F7FF)),
+                            _buildMiniChip(
+                              '${entry.proteinG!.toStringAsFixed(1)}g P',
+                              const Color(0xFF1565C0),
+                              const Color(0xFFF0F7FF),
+                            ),
                           if (entry.carbsG != null)
-                            _buildMiniChip('${entry.carbsG!.toStringAsFixed(1)}g C', const Color(0xFF2E7D32), const Color(0xFFF2F9F2)),
+                            _buildMiniChip(
+                              '${entry.carbsG!.toStringAsFixed(1)}g C',
+                              const Color(0xFF2E7D32),
+                              const Color(0xFFF2F9F2),
+                            ),
                           if (entry.fatG != null)
-                            _buildMiniChip('${entry.fatG!.toStringAsFixed(1)}g F', const Color(0xFFC2185B), const Color(0xFFFFF0F3)),
+                            _buildMiniChip(
+                              '${entry.fatG!.toStringAsFixed(1)}g F',
+                              const Color(0xFFC2185B),
+                              const Color(0xFFFFF0F3),
+                            ),
                           if (entry.portionGrams != null)
-                            _buildMiniChip('${entry.portionGrams!.toInt()}g', const Color(0xFF7B1FA2), const Color(0xFFF3E5F5)),
+                            _buildMiniChip(
+                              '${entry.portionGrams!.toInt()}g',
+                              const Color(0xFF7B1FA2),
+                              const Color(0xFFF3E5F5),
+                            ),
                         ],
                       ),
                     ],
@@ -284,7 +306,11 @@ class _FoodLogCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Color(0xFFD32F2F)),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: Color(0xFFD32F2F),
+                ),
                 onPressed: () => FoodLogService.instance.removeEntry(entry.id),
               ),
             ],
@@ -300,7 +326,11 @@ class _FoodLogCard extends StatelessWidget {
               ),
               child: Text(
                 entry.itemsSummary!,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF55504A), height: 1.35),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF55504A),
+                  height: 1.35,
+                ),
               ),
             ),
           ],
@@ -318,7 +348,11 @@ class _FoodLogCard extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textColor),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+        ),
       ),
     );
   }
@@ -386,7 +420,10 @@ class _FoodLogCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       alignment: Alignment.center,
-      child: const Icon(Icons.restaurant_menu_rounded, color: Color(0xFFFF7A59)),
+      child: const Icon(
+        Icons.restaurant_menu_rounded,
+        color: Color(0xFFFF7A59),
+      ),
     );
   }
 

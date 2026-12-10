@@ -93,7 +93,11 @@ class GamificationService {
         prefs.setString(_lastActiveKey, today.toIso8601String());
       }
     } catch (error) {
-      AppLogger.warn('GamificationService', 'Failed to load gamification state', error: error);
+      AppLogger.warn(
+        'GamificationService',
+        'Failed to load gamification state',
+        error: error,
+      );
     }
 
     _emitState();
@@ -111,7 +115,11 @@ class GamificationService {
       await prefs.setInt(_xpKey, _xp);
       await prefs.setInt(_streakKey, _streak);
     } catch (error) {
-      AppLogger.warn('GamificationService', 'Failed to persist gamification state', error: error);
+      AppLogger.warn(
+        'GamificationService',
+        'Failed to persist gamification state',
+        error: error,
+      );
     }
   }
 
@@ -122,7 +130,8 @@ class GamificationService {
   GamificationState _computeState() {
     final todayCalories = FoodLogService.instance.getTodayCalories();
     final todaySteps = StepsService.instance.currentSnapshot.stepsToday;
-    final todayWater = (HydrationService.instance.currentSnapshot.todayLiters * 1000).toInt();
+    final todayWater =
+        (HydrationService.instance.currentSnapshot.todayLiters * 1000).toInt();
 
     final badges = [
       AchievementBadge(

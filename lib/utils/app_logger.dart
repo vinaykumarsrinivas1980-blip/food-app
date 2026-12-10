@@ -1,13 +1,32 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 
 enum LogLevel { debug, info, warn, error }
 
-/// Structured application logger emitting JSON-formatted diagnostic events.
+/// Structured application logger backed by `package:logging` with secret redaction.
 class AppLogger {
   AppLogger._();
 
+  static final Logger _rootLogger = Logger('ARTIHealth');
+  static bool _listenerInitialized = false;
   static void Function(String formattedLine)? sink;
+
+  static void _ensureListener() {
+    if (_listenerInitialized) return;
+    _listenerInitialized = true;
+    Logger.root.level = Level.ALL;
+    Logger.root.onRecord.listen((record) {
+      final line = record.message;
+      final customSink = sink;
+      if (customSink != null) {
+        customSink(line);
+      } else {
+        debugPrint(line);
+      }
+    });
+  }
 
   static void debug(
     String logger,
@@ -51,6 +70,7 @@ class AppLogger {
     Object? error,
     StackTrace? stackTrace,
   }) {
+    _ensureListener();
     final payload = <String, Object?>{
       'ts': DateTime.now().toUtc().toIso8601String(),
       'level': level.name,
@@ -63,12 +83,18 @@ class AppLogger {
     };
 
     final encoded = jsonEncode(payload);
-    final customSink = sink;
-    if (customSink != null) {
-      customSink(encoded);
+    final packageLevel = switch (level) {
+      LogLevel.debug => Level.FINE,
+      LogLevel.info => Level.INFO,
+      LogLevel.warn => Level.WARNING,
+      LogLevel.error => Level.SEVERE,
+    };
+
+    if (sink != null) {
+      sink!(encoded);
       return;
     }
-    debugPrint(encoded);
+    _rootLogger.log(packageLevel, encoded);
   }
 
   static String _redactSecrets(String input) {

@@ -51,9 +51,9 @@ extension _DashboardHeaderActions on _DashboardHeader {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to update bio.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unable to update bio.')));
       return;
     }
 
@@ -62,8 +62,7 @@ extension _DashboardHeaderActions on _DashboardHeader {
       if (!context.mounted) {
         return;
       }
-      final message =
-          bio.trim().isEmpty ? 'Bio cleared.' : 'Bio updated.';
+      final message = bio.trim().isEmpty ? 'Bio cleared.' : 'Bio updated.';
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
@@ -141,10 +140,12 @@ extension _DashboardHeaderActions on _DashboardHeader {
       return;
     }
 
-    final professionController =
-        TextEditingController(text: profile?.profession ?? '');
-    final ageController =
-        TextEditingController(text: profile?.age?.toString() ?? '');
+    final professionController = TextEditingController(
+      text: profile?.profession ?? '',
+    );
+    final ageController = TextEditingController(
+      text: profile?.age?.toString() ?? '',
+    );
     final heightController = TextEditingController(
       text: profile?.height?.toStringAsFixed(0) ?? '',
     );
@@ -158,8 +159,9 @@ extension _DashboardHeaderActions on _DashboardHeader {
       'Stay Active',
       'Improve Sleep',
     ];
-    var selectedGoal =
-        goals.contains(profile?.goal) ? profile!.goal! : goals.first;
+    var selectedGoal = goals.contains(profile?.goal)
+        ? profile!.goal!
+        : goals.first;
 
     final result = await showDialog<bool>(
       context: context,
@@ -243,10 +245,12 @@ extension _DashboardHeaderActions on _DashboardHeader {
     final weightText = weightController.text.trim();
 
     final parsedAge = ageText.isEmpty ? null : int.tryParse(ageText);
-    final parsedHeight =
-        heightText.isEmpty ? null : double.tryParse(heightText);
-    final parsedWeight =
-        weightText.isEmpty ? null : double.tryParse(weightText);
+    final parsedHeight = heightText.isEmpty
+        ? null
+        : double.tryParse(heightText);
+    final parsedWeight = weightText.isEmpty
+        ? null
+        : double.tryParse(weightText);
 
     if ((ageText.isNotEmpty && parsedAge == null) ||
         (heightText.isNotEmpty && parsedHeight == null) ||
@@ -422,5 +426,4 @@ extension _DashboardHeaderActions on _DashboardHeader {
       },
     );
   }
-
 }

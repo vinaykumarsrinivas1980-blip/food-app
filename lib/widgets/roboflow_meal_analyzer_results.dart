@@ -173,7 +173,11 @@ extension _RoboflowMealAnalyzerResults on _RoboflowMealAnalyzerWidgetState {
         children: [
           Row(
             children: const [
-              Icon(Icons.restaurant_rounded, color: Color(0xFFFF7A59), size: 22),
+              Icon(
+                Icons.restaurant_rounded,
+                color: Color(0xFFFF7A59),
+                size: 22,
+              ),
               SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -194,10 +198,8 @@ extension _RoboflowMealAnalyzerResults on _RoboflowMealAnalyzerWidgetState {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
-            separatorBuilder: (context, index) => const Divider(
-              color: Color(0xFFEEEAE4),
-              height: 16,
-            ),
+            separatorBuilder: (context, index) =>
+                const Divider(color: Color(0xFFEEEAE4), height: 16),
             itemBuilder: (context, index) {
               final item = items[index];
               return Padding(
@@ -241,7 +243,10 @@ extension _RoboflowMealAnalyzerResults on _RoboflowMealAnalyzerWidgetState {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF0E6),
                         borderRadius: BorderRadius.circular(12),
@@ -264,5 +269,4 @@ extension _RoboflowMealAnalyzerResults on _RoboflowMealAnalyzerWidgetState {
       ),
     );
   }
-
 }

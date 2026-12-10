@@ -60,11 +60,9 @@ class _StepsStatusBanner extends StatelessWidget {
     );
   }
 }
+
 class _SummaryStrip extends StatelessWidget {
-  const _SummaryStrip({
-    required this.totalSteps,
-    required this.peakHourLabel,
-  });
+  const _SummaryStrip({required this.totalSteps, required this.peakHourLabel});
 
   final int totalSteps;
   final String peakHourLabel;
@@ -207,7 +205,10 @@ class _CalibrationCard extends StatelessWidget {
             ),
           Flexible(
             flex: 0,
-            child: TextButton(onPressed: onCalibrate, child: const Text('Calibrate')),
+            child: TextButton(
+              onPressed: onCalibrate,
+              child: const Text('Calibrate'),
+            ),
           ),
         ],
       ),
@@ -293,9 +294,9 @@ class _HourlyActivityCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Steps taken by hour (12 AM to 12 AM)',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF6F6A64),
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF6F6A64)),
           ),
           const SizedBox(height: 16),
           _HourlyBarChart(values: values),
@@ -304,4 +305,3 @@ class _HourlyActivityCard extends StatelessWidget {
     );
   }
 }
-

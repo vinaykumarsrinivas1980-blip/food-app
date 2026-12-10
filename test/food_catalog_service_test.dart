@@ -24,10 +24,7 @@ void main() {
       );
 
       final golgappaResults = service.search(query: 'golgappa');
-      expect(
-        golgappaResults.any((food) => food.id == 'pani_puri'),
-        isTrue,
-      );
+      expect(golgappaResults.any((food) => food.id == 'pani_puri'), isTrue);
     });
 
     test('supports vegetarian and category filters', () {
@@ -39,10 +36,7 @@ void main() {
       );
 
       expect(vegetarianProteins, isNotEmpty);
-      expect(
-        vegetarianProteins.every((food) => food.isVegetarian),
-        isTrue,
-      );
+      expect(vegetarianProteins.every((food) => food.isVegetarian), isTrue);
       expect(
         vegetarianProteins.any((food) => food.id == 'paneer_tikka'),
         isTrue,

@@ -11,20 +11,18 @@ part 'roboflow_meal_analyzer_history.dart';
 part 'roboflow_meal_analyzer_inputs.dart';
 part 'roboflow_meal_analyzer_results.dart';
 
-
 class RoboflowMealAnalyzerWidget extends StatefulWidget {
-  const RoboflowMealAnalyzerWidget({
-    super.key,
-    this.onMealLogged,
-  });
+  const RoboflowMealAnalyzerWidget({super.key, this.onMealLogged});
 
   final VoidCallback? onMealLogged;
 
   @override
-  State<RoboflowMealAnalyzerWidget> createState() => _RoboflowMealAnalyzerWidgetState();
+  State<RoboflowMealAnalyzerWidget> createState() =>
+      _RoboflowMealAnalyzerWidgetState();
 }
 
-class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget> {
+class _RoboflowMealAnalyzerWidgetState
+    extends State<RoboflowMealAnalyzerWidget> {
   XFile? _selectedXFile;
   Uint8List? _imageBytes;
   bool _isLoading = false;
@@ -75,7 +73,9 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
       _errorMessage = null;
     });
 
-    final filename = _selectedXFile!.name.isNotEmpty ? _selectedXFile!.name : 'meal.jpg';
+    final filename = _selectedXFile!.name.isNotEmpty
+        ? _selectedXFile!.name
+        : 'meal.jpg';
     final result = await RoboflowNutritionService.instance.analyzeMealBytes(
       _imageBytes!,
       filename: filename,
@@ -90,7 +90,9 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
         _errorMessage = null;
       } else {
         _nutritionResult = null;
-        _errorMessage = result.error ?? 'No food detected in this image. Please take or upload a clear photo of your meal.';
+        _errorMessage =
+            result.error ??
+            'No food detected in this image. Please take or upload a clear photo of your meal.';
       }
     });
   }
@@ -103,7 +105,9 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
           content: const Text('Please enter what food items you ate!'),
           backgroundColor: const Color(0xFFD32F2F),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       );
       return;
@@ -134,7 +138,9 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
         _errorMessage = null;
       } else {
         _nutritionResult = null;
-        _errorMessage = result.error ?? 'No food detected in this image. Please take or upload a clear photo of your meal.';
+        _errorMessage =
+            result.error ??
+            'No food detected in this image. Please take or upload a clear photo of your meal.';
       }
     });
   }
@@ -150,10 +156,15 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
     final itemNames = _nutritionResult!.items.map((i) => i.name).join(', ');
     final title = itemNames.isNotEmpty ? itemNames : 'Scanned Meal';
     final itemsSummaryStr = _nutritionResult!.items
-        .map((i) => '• ${i.name} (${i.portionGrams.toInt()}g, ${i.caloriesKcal.toInt()} kcal)')
+        .map(
+          (i) =>
+              '• ${i.name} (${i.portionGrams.toInt()}g, ${i.caloriesKcal.toInt()} kcal)',
+        )
         .join('\n');
     final double totalPortion = _nutritionResult!.items.fold(
-        0.0, (sum, i) => sum + i.portionGrams);
+      0.0,
+      (sum, i) => sum + i.portionGrams,
+    );
 
     await FoodLogService.instance.addEntry(
       name: title,
@@ -179,7 +190,9 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Saved "$title" (${totals.totalCaloriesKcal.toInt()} kcal) to History!'),
+        content: Text(
+          'Saved "$title" (${totals.totalCaloriesKcal.toInt()} kcal) to History!',
+        ),
         backgroundColor: const Color(0xFFFF7A59),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -267,14 +280,19 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.camera),
+                  onPressed: _isLoading
+                      ? null
+                      : () => _pickImage(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_rounded, size: 20),
                   label: const FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text('Camera'),
                   ),
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 8,
+                    ),
                     backgroundColor: const Color(0xFFFF7A59),
                     foregroundColor: Colors.white,
                     elevation: 0,
@@ -291,14 +309,19 @@ class _RoboflowMealAnalyzerWidgetState extends State<RoboflowMealAnalyzerWidget>
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _isLoading ? null : () => _pickImage(ImageSource.gallery),
+                  onPressed: _isLoading
+                      ? null
+                      : () => _pickImage(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_rounded, size: 20),
                   label: const FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text('Gallery'),
                   ),
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 8,
+                    ),
                     backgroundColor: Colors.white,
                     foregroundColor: const Color(0xFF111111),
                     elevation: 0,

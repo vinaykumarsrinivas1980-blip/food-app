@@ -77,7 +77,9 @@ class ESP32HealthBandService {
   static final Guid batteryServiceUuid = Guid("180F");
   static final Guid batteryCharUuid = Guid("2A19");
 
-  static final Guid customServiceUuid = Guid("19b10000-e8f2-537e-4f6c-d104768a1214");
+  static final Guid customServiceUuid = Guid(
+    "19b10000-e8f2-537e-4f6c-d104768a1214",
+  );
   static final Guid spo2CharUuid = Guid("19b10001-e8f2-537e-4f6c-d104768a1214");
   static final Guid stepCharUuid = Guid("19b10002-e8f2-537e-4f6c-d104768a1214");
 
@@ -121,19 +123,21 @@ class ESP32HealthBandService {
           if (r.device.platformName == 'ESP32-Health-Band' ||
               r.advertisementData.advName == 'ESP32-Health-Band') {
             await FlutterBluePlus.stopScan();
-            await _connectToDevice(r.device, onSuccess: onSuccess, onError: onError);
+            await _connectToDevice(
+              r.device,
+              onSuccess: onSuccess,
+              onError: onError,
+            );
             break;
           }
         }
       });
     } catch (e, stackTrace) {
-      AppLogger.warn(
-        'ESP32HealthBandService',
-        'BLE scan failed',
-        error: e,
-      );
+      AppLogger.warn('ESP32HealthBandService', 'BLE scan failed', error: e);
       AppLogger.debug('ESP32HealthBandService', 'Scan trace: $stackTrace');
-      onError?.call('Unable to scan for BLE health band. You can use Demo Simulator mode.');
+      onError?.call(
+        'Unable to scan for BLE health band. You can use Demo Simulator mode.',
+      );
     }
   }
 
@@ -207,8 +211,13 @@ class ESP32HealthBandService {
         'BLE connection failed',
         error: e,
       );
-      AppLogger.debug('ESP32HealthBandService', 'Connection trace: $stackTrace');
-      onError?.call('Unable to connect to the BLE health band. Try Demo Simulator mode.');
+      AppLogger.debug(
+        'ESP32HealthBandService',
+        'Connection trace: $stackTrace',
+      );
+      onError?.call(
+        'Unable to connect to the BLE health band. Try Demo Simulator mode.',
+      );
     }
   }
 
@@ -222,7 +231,9 @@ class ESP32HealthBandService {
       bpm = value[1] | (value[2] << 8);
     }
     if (bpm > 0) {
-      _updateState(_currentData.copyWith(bpm: bpm, lastUpdated: DateTime.now()));
+      _updateState(
+        _currentData.copyWith(bpm: bpm, lastUpdated: DateTime.now()),
+      );
     }
   }
 
@@ -230,14 +241,19 @@ class ESP32HealthBandService {
     if (value.isEmpty) return;
     final spo2 = value[0];
     if (spo2 > 0) {
-      _updateState(_currentData.copyWith(spo2: spo2, lastUpdated: DateTime.now()));
+      _updateState(
+        _currentData.copyWith(spo2: spo2, lastUpdated: DateTime.now()),
+      );
     }
   }
 
   void _parseSteps(List<int> value) {
     if (value.length < 4) return;
-    final steps = value[0] | (value[1] << 8) | (value[2] << 16) | (value[3] << 24);
-    _updateState(_currentData.copyWith(steps: steps, lastUpdated: DateTime.now()));
+    final steps =
+        value[0] | (value[1] << 8) | (value[2] << 16) | (value[3] << 24);
+    _updateState(
+      _currentData.copyWith(steps: steps, lastUpdated: DateTime.now()),
+    );
   }
 
   void _parseBattery(List<int> value) {
@@ -253,7 +269,11 @@ class ESP32HealthBandService {
       try {
         await _connectedDevice!.disconnect();
       } catch (e) {
-        AppLogger.warn('ESP32HealthBandService', 'BLE disconnect failed', error: e);
+        AppLogger.warn(
+          'ESP32HealthBandService',
+          'BLE disconnect failed',
+          error: e,
+        );
       }
     }
     _onDisconnected();

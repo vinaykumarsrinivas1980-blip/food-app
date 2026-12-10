@@ -20,7 +20,10 @@ class _FoodScannerScreenState extends State<FoodScannerScreen> {
         elevation: 0,
         leading: canPop
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF111111)),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: Color(0xFF111111),
+                ),
                 onPressed: () => Navigator.of(context).pop(false),
               )
             : null,

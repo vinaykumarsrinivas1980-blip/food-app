@@ -60,12 +60,18 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.watch_rounded, color: Colors.white, size: 20),
+                    const Icon(
+                      Icons.watch_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         _data.isConnected
-                            ? (_data.isSimulating ? 'ESP32 Band (Sim)' : 'ESP32 Band Connected')
+                            ? (_data.isSimulating
+                                  ? 'ESP32 Band (Sim)'
+                                  : 'ESP32 Band Connected')
                             : 'ESP32 Wrist Band',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -83,16 +89,22 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _data.isConnected ? Colors.tealAccent.shade400.withValues(alpha: 0.2) : Colors.white12,
+                  color: _data.isConnected
+                      ? Colors.tealAccent.shade400.withValues(alpha: 0.2)
+                      : Colors.white12,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: _data.isConnected ? Colors.tealAccent.shade400 : Colors.white24,
+                    color: _data.isConnected
+                        ? Colors.tealAccent.shade400
+                        : Colors.white24,
                   ),
                 ),
                 child: Text(
                   _data.isConnected ? 'LIVE' : 'IDLE',
                   style: TextStyle(
-                    color: _data.isConnected ? Colors.tealAccent.shade400 : Colors.white60,
+                    color: _data.isConnected
+                        ? Colors.tealAccent.shade400
+                        : Colors.white60,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -147,7 +159,10 @@ class _HealthBandQuickCardState extends State<HealthBandQuickCard> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
               ),
               icon: const Icon(Icons.analytics_rounded, size: 16),
-              label: const Text('Open Band Control Center', style: TextStyle(fontSize: 12)),
+              label: const Text(
+                'Open Band Control Center',
+                style: TextStyle(fontSize: 12),
+              ),
             ),
           ),
         ],

@@ -45,7 +45,8 @@ class _DashboardShellState extends State<DashboardShell>
 
     // Show initial popup message when app opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final isConnected = ESP32HealthBandService.instance.currentData.isConnected;
+      final isConnected =
+          ESP32HealthBandService.instance.currentData.isConnected;
       _lastConnectionState = isConnected;
       _showBandStatusToast(isConnected);
     });
@@ -68,7 +69,9 @@ class _DashboardShellState extends State<DashboardShell>
           content: Row(
             children: [
               Icon(
-                isConnected ? Icons.check_circle_rounded : Icons.watch_off_rounded,
+                isConnected
+                    ? Icons.check_circle_rounded
+                    : Icons.watch_off_rounded,
                 color: Colors.white,
               ),
               const SizedBox(width: 10),
@@ -78,10 +81,14 @@ class _DashboardShellState extends State<DashboardShell>
               ),
             ],
           ),
-          backgroundColor: isConnected ? Colors.teal.shade800 : Colors.blueGrey.shade900,
+          backgroundColor: isConnected
+              ? Colors.teal.shade800
+              : Colors.blueGrey.shade900,
           duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
   }
@@ -97,7 +104,8 @@ class _DashboardShellState extends State<DashboardShell>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(StepsService.instance.refreshFromStorage());
-      final isConnected = ESP32HealthBandService.instance.currentData.isConnected;
+      final isConnected =
+          ESP32HealthBandService.instance.currentData.isConnected;
       _showBandStatusToast(isConnected);
     }
   }
@@ -121,7 +129,9 @@ class _DashboardShellState extends State<DashboardShell>
               onPressed: () => CalzAICoachSheet.show(context),
               backgroundColor: const Color(0xFFFF7A59),
               elevation: 8,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
               icon: const SizedBox(
                 width: 28,
                 height: 28,

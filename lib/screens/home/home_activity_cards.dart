@@ -232,9 +232,8 @@ class _WeeklyGoalBars extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         bar.displayValue,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFF929292),
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: const Color(0xFF929292)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -274,10 +273,7 @@ class _WeeklyGoalBars extends StatelessWidget {
 }
 
 class WorkoutSectionCard extends StatelessWidget {
-  const WorkoutSectionCard({
-    super.key,
-    required this.workout,
-  });
+  const WorkoutSectionCard({super.key, required this.workout});
 
   final WorkoutSnapshot workout;
 
@@ -293,13 +289,15 @@ class WorkoutSectionCard extends StatelessWidget {
         final completedLabel = summary == null
             ? '${workout.completedWorkouts} workouts'
             : '${summary.weeklySessions} workouts';
-        final intensityLabel =
-            summary == null ? workout.intensity : summary.intensityLabel;
+        final intensityLabel = summary == null
+            ? workout.intensity
+            : summary.intensityLabel;
         final logs = summary == null ? workout.exercises : summary.recentLogs;
         final isActive = summary?.isActive ?? false;
         final activeSeconds = summary?.activeSeconds ?? 0;
-        final timerLabel =
-            isActive ? _formatDuration(activeSeconds) : 'Start Workout';
+        final timerLabel = isActive
+            ? _formatDuration(activeSeconds)
+            : 'Start Workout';
 
         return Container(
           padding: const EdgeInsets.all(22),
@@ -337,25 +335,26 @@ class WorkoutSectionCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-              ...logs.take(3).map(
-                (exercise) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.bolt_rounded, color: Colors.black),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          exercise,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyLarge?.copyWith(color: Colors.black),
-                        ),
+              ...logs
+                  .take(3)
+                  .map(
+                    (exercise) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.bolt_rounded, color: Colors.black),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              exercise,
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(color: Colors.black),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
@@ -379,7 +378,9 @@ class WorkoutSectionCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   icon: Icon(
-                    isActive ? Icons.timelapse_rounded : Icons.play_arrow_rounded,
+                    isActive
+                        ? Icons.timelapse_rounded
+                        : Icons.play_arrow_rounded,
                   ),
                   label: Text(isActive ? timerLabel : 'Start Workout'),
                 ),
@@ -464,4 +465,3 @@ class _WorkoutStatPill extends StatelessWidget {
     );
   }
 }
-

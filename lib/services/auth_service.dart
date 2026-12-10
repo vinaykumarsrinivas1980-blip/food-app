@@ -142,9 +142,7 @@ class AuthService {
   }) async {
     try {
       final trimmed = photoUrl.trim();
-      final data = <String, dynamic>{
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+      final data = <String, dynamic>{'updatedAt': FieldValue.serverTimestamp()};
       if (trimmed.isEmpty) {
         data['photoUrl'] = FieldValue.delete();
       } else {
@@ -171,15 +169,10 @@ class AuthService {
     }
   }
 
-  Future<void> updateBio({
-    required String uid,
-    required String bio,
-  }) async {
+  Future<void> updateBio({required String uid, required String bio}) async {
     try {
       final trimmed = bio.trim();
-      final data = <String, dynamic>{
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+      final data = <String, dynamic>{'updatedAt': FieldValue.serverTimestamp()};
       if (trimmed.isEmpty) {
         data['bio'] = FieldValue.delete();
       } else {
@@ -206,14 +199,11 @@ class AuthService {
     bool clearWeight = false,
   }) async {
     try {
-      final data = <String, dynamic>{
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+      final data = <String, dynamic>{'updatedAt': FieldValue.serverTimestamp()};
 
       if (profession != null) {
         final trimmed = profession.trim();
-        data['profession'] =
-            trimmed.isEmpty ? FieldValue.delete() : trimmed;
+        data['profession'] = trimmed.isEmpty ? FieldValue.delete() : trimmed;
       } else if (clearProfession) {
         data['profession'] = FieldValue.delete();
       }
@@ -322,7 +312,10 @@ class AuthService {
 
   Future<void> signOut() async {
     if (_authOverride == null && !isFirebaseAvailable) {
-      AppLogger.info('AuthService', 'Skipping signOut because Firebase is not initialized');
+      AppLogger.info(
+        'AuthService',
+        'Skipping signOut because Firebase is not initialized',
+      );
       return;
     }
     await _auth.signOut();

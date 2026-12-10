@@ -6,7 +6,9 @@ import 'package:flutter/foundation.dart'
 
 /// Provides [FirebaseOptions] from `--dart-define` values without committing secrets.
 class DefaultFirebaseOptions {
-  static const String _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static const String _projectId = String.fromEnvironment(
+    'FIREBASE_PROJECT_ID',
+  );
   static const String _messagingSenderId = String.fromEnvironment(
     'FIREBASE_MESSAGING_SENDER_ID',
   );
@@ -17,7 +19,9 @@ class DefaultFirebaseOptions {
     'FIREBASE_AUTH_DOMAIN',
   );
 
-  static const String _webApiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  static const String _webApiKey = String.fromEnvironment(
+    'FIREBASE_WEB_API_KEY',
+  );
   static const String _webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
   static const String _webMeasurementId = String.fromEnvironment(
     'FIREBASE_WEB_MEASUREMENT_ID',
@@ -30,7 +34,9 @@ class DefaultFirebaseOptions {
     'FIREBASE_ANDROID_APP_ID',
   );
 
-  static const String _iosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
+  static const String _iosApiKey = String.fromEnvironment(
+    'FIREBASE_IOS_API_KEY',
+  );
   static const String _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
   static const String _iosBundleId = String.fromEnvironment(
     'FIREBASE_IOS_BUNDLE_ID',
@@ -138,7 +144,6 @@ class DefaultFirebaseOptions {
     projectId: _projectId,
     authDomain: _authDomain == '' ? null : _authDomain,
     storageBucket: _storageBucket == '' ? null : _storageBucket,
-    measurementId:
-        _windowsMeasurementId == '' ? null : _windowsMeasurementId,
+    measurementId: _windowsMeasurementId == '' ? null : _windowsMeasurementId,
   );
 }

@@ -39,7 +39,11 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
         final now = DateTime.now();
 
         final days = List.generate(30, (i) {
-          return DateTime(now.year, now.month, now.day).subtract(Duration(days: 29 - i));
+          return DateTime(
+            now.year,
+            now.month,
+            now.day,
+          ).subtract(Duration(days: 29 - i));
         });
 
         final dayCalories = List<double>.filled(30, 0.0);
@@ -102,7 +106,8 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                       children: [
                         Text(
                           'Nutrition Analytics (30 Days)',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
                                 color: const Color(0xFF111111),
                                 fontWeight: FontWeight.bold,
                               ),
@@ -110,9 +115,8 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                         const SizedBox(height: 4),
                         Text(
                           'Scroll horizontally to view past dates',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF6F6A64),
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: const Color(0xFF6F6A64)),
                         ),
                       ],
                     ),
@@ -121,7 +125,10 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                   Flexible(
                     flex: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFE9DB),
                         borderRadius: BorderRadius.circular(20),
@@ -129,7 +136,11 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.local_fire_department_rounded, size: 16, color: Color(0xFFFF6A1B)),
+                          const Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 16,
+                            color: Color(0xFFFF6A1B),
+                          ),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -162,11 +173,15 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: List.generate(30, (index) {
                       final cal = dayCalories[index];
-                      final heightFactor = highestValue > 0 ? (cal / highestValue).clamp(0.05, 1.0) : 0.05;
+                      final heightFactor = highestValue > 0
+                          ? (cal / highestValue).clamp(0.05, 1.0)
+                          : 0.05;
                       final isSelected = index == safeIndex;
                       final isToday = index == 29;
                       final dayDate = days[index];
-                      final dayLabel = isToday ? 'Today' : '${dayDate.day}/${dayDate.month}';
+                      final dayLabel = isToday
+                          ? 'Today'
+                          : '${dayDate.day}/${dayDate.month}';
 
                       return GestureDetector(
                         onTap: () {
@@ -186,7 +201,10 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                                     fit: BoxFit.scaleDown,
                                     child: Container(
                                       margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF111111),
                                         borderRadius: BorderRadius.circular(6),
@@ -212,17 +230,25 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                                       begin: Alignment.bottomCenter,
                                       end: Alignment.topCenter,
                                       colors: isSelected
-                                          ? [const Color(0xFFFF6A1B), const Color(0xFFFFB37A)]
-                                          : [const Color(0xFFE2DDD5), const Color(0xFFF4F1EC)],
+                                          ? [
+                                              const Color(0xFFFF6A1B),
+                                              const Color(0xFFFFB37A),
+                                            ]
+                                          : [
+                                              const Color(0xFFE2DDD5),
+                                              const Color(0xFFF4F1EC),
+                                            ],
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                     boxShadow: isSelected
                                         ? [
                                             BoxShadow(
-                                              color: const Color(0xFFFF6A1B).withValues(alpha: 0.4),
+                                              color: const Color(
+                                                0xFFFF6A1B,
+                                              ).withValues(alpha: 0.4),
                                               blurRadius: 8,
                                               offset: const Offset(0, 4),
-                                            )
+                                            ),
                                           ]
                                         : [],
                                   ),
@@ -234,10 +260,14 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                                     dayLabel,
                                     style: TextStyle(
                                       fontSize: 9,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
                                       color: isToday
                                           ? const Color(0xFFFF6A1B)
-                                          : (isSelected ? const Color(0xFFFF6A1B) : const Color(0xFF8C867E)),
+                                          : (isSelected
+                                                ? const Color(0xFFFF6A1B)
+                                                : const Color(0xFF8C867E)),
                                     ),
                                   ),
                                 ),
@@ -258,9 +288,9 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
               Text(
                 'Macronutrient Breakdown ($dateLabel)',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF111111),
-                    ),
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF111111),
+                ),
               ),
               const SizedBox(height: 14),
 
@@ -301,14 +331,16 @@ class _NutritionGraphCardState extends State<NutritionGraphCard> {
                       children: [
                         _MacroIndicatorRow(
                           label: 'Carbs',
-                          value: '${totalCarbs > 0 ? totalCarbs.round() : 145}g',
+                          value:
+                              '${totalCarbs > 0 ? totalCarbs.round() : 145}g',
                           color: const Color(0xFFFF8A4C),
                           percent: 0.50,
                         ),
                         const SizedBox(height: 8),
                         _MacroIndicatorRow(
                           label: 'Protein',
-                          value: '${totalProtein > 0 ? totalProtein.round() : 68}g',
+                          value:
+                              '${totalProtein > 0 ? totalProtein.round() : 68}g',
                           color: const Color(0xFF10B981),
                           percent: 0.30,
                         ),
@@ -406,33 +438,36 @@ class _MacroDonutPainter extends CustomPainter {
     final carbsSweep = 2 * math.pi * carbsRatio;
     paint.color = const Color(0xFFFF8A4C);
     canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        carbsSweep - 0.08,
-        false,
-        paint);
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      carbsSweep - 0.08,
+      false,
+      paint,
+    );
     startAngle += carbsSweep;
 
     // Protein Segment
     final proteinSweep = 2 * math.pi * proteinRatio;
     paint.color = const Color(0xFF10B981);
     canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        proteinSweep - 0.08,
-        false,
-        paint);
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      proteinSweep - 0.08,
+      false,
+      paint,
+    );
     startAngle += proteinSweep;
 
     // Fat Segment
     final fatSweep = 2 * math.pi * fatRatio;
     paint.color = const Color(0xFFF59E0B);
     canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        fatSweep - 0.08,
-        false,
-        paint);
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      fatSweep - 0.08,
+      false,
+      paint,
+    );
   }
 
   @override

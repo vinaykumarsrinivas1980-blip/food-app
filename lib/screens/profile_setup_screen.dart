@@ -4,6 +4,7 @@ import '../app_routes.dart';
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
 import '../utils/error_formatter.dart';
+import '../utils/validators.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key, required this.uid, this.authService});
@@ -147,23 +148,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     String? value, {
     required String label,
     required bool allowDecimal,
-  }) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) {
-      return 'Enter your $label.';
-    }
-
-    final parsed = allowDecimal ? double.tryParse(text) : int.tryParse(text);
-    if (parsed == null) {
-      return 'Enter a valid $label.';
-    }
-
-    if (parsed <= 0) {
-      return '$label must be greater than 0.';
-    }
-
-    return null;
-  }
+  }) => Validators.validatePositiveNumber(
+    value,
+    label: label,
+    allowDecimal: allowDecimal,
+  );
 
   String _formatDecimal(double value) {
     if (value == value.roundToDouble()) {

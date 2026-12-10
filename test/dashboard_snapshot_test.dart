@@ -53,15 +53,7 @@ void main() {
       fallbackEmail: 'jamie@example.com',
       stepsGoal: 10000,
       currentWeekSteps: const [8000, 10000, 9000, 11000, 7000, 12000, 13000],
-      previousWeekSteps: const [
-        4000,
-        5000,
-        4500,
-        5500,
-        3500,
-        6000,
-        6500,
-      ],
+      previousWeekSteps: const [4000, 5000, 4500, 5500, 3500, 6000, 6500],
     );
 
     expect(snapshot.weeklyGoal.completionLabel, '100%');

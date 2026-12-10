@@ -3,95 +3,95 @@ part of 'roboflow_meal_analyzer_widget.dart';
 extension _RoboflowMealAnalyzerHistory on _RoboflowMealAnalyzerWidgetState {
   List<Widget> _buildLoggedMealsHistorySection() {
     return [
-          // Persistent Logged Meal History Section (Last 2 Days)
-          const SizedBox(height: 32),
-          Row(
-            children: [
-              const Icon(Icons.history_rounded, color: Color(0xFFFF7A59), size: 22),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Logged Meals History',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF111111),
-                  ),
-                ),
+      // Persistent Logged Meal History Section (Last 2 Days)
+      const SizedBox(height: 32),
+      Row(
+        children: [
+          const Icon(Icons.history_rounded, color: Color(0xFFFF7A59), size: 22),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Logged Meals History',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111111),
               ),
-              const SizedBox(width: 8),
-              StreamBuilder<List<FoodLogEntry>>(
-                stream: FoodLogService.instance.entriesStream,
-                initialData: FoodLogService.instance.currentEntries,
-                builder: (context, snapshot) {
-                  final count = snapshot.data?.length ?? 0;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF7A59).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '$count saved',
-                      style: const TextStyle(
-                        color: Color(0xFFFF7A59),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 14),
-
+          const SizedBox(width: 8),
           StreamBuilder<List<FoodLogEntry>>(
             stream: FoodLogService.instance.entriesStream,
             initialData: FoodLogService.instance.currentEntries,
             builder: (context, snapshot) {
-              final entries = snapshot.data ?? const [];
-              if (entries.isEmpty) {
-                return Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x12000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 8),
-                      ),
-                    ],
+              final count = snapshot.data?.length ?? 0;
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF7A59).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$count saved',
+                  style: const TextStyle(
+                    color: Color(0xFFFF7A59),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
-                  child: const Center(
-                    child: Text(
-                      'No logged meals yet. Snap or select a food photo above to log your first meal!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xFF6F6A64),
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
-              }
-
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: entries.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 16),
-                itemBuilder: (context, index) {
-                  final entry = entries[index];
-                  return _buildSavedMealCard(entry);
-                },
+                ),
               );
             },
           ),
+        ],
+      ),
+      const SizedBox(height: 14),
+
+      StreamBuilder<List<FoodLogEntry>>(
+        stream: FoodLogService.instance.entriesStream,
+        initialData: FoodLogService.instance.currentEntries,
+        builder: (context, snapshot) {
+          final entries = snapshot.data ?? const [];
+          if (entries.isEmpty) {
+            return Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x12000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Text(
+                  'No logged meals yet. Snap or select a food photo above to log your first meal!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF6F6A64), fontSize: 14),
+                ),
+              ),
+            );
+          }
+
+          return ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: entries.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            itemBuilder: (context, index) {
+              final entry = entries[index];
+              return _buildSavedMealCard(entry);
+            },
+          );
+        },
+      ),
     ];
   }
 
@@ -116,10 +116,7 @@ extension _RoboflowMealAnalyzerHistory on _RoboflowMealAnalyzerWidgetState {
           // Saved Food Image Preview
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            child: SizedBox(
-              height: 200,
-              child: _buildSavedPhotoWidget(entry),
-            ),
+            child: SizedBox(height: 200, child: _buildSavedPhotoWidget(entry)),
           ),
 
           Padding(
@@ -155,8 +152,12 @@ extension _RoboflowMealAnalyzerHistory on _RoboflowMealAnalyzerWidgetState {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD32F2F)),
-                      onPressed: () => _confirmDeleteEntry(entry.id, entry.name),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFD32F2F),
+                      ),
+                      onPressed: () =>
+                          _confirmDeleteEntry(entry.id, entry.name),
                     ),
                   ],
                 ),
@@ -215,7 +216,8 @@ extension _RoboflowMealAnalyzerHistory on _RoboflowMealAnalyzerWidgetState {
                 ),
 
                 // Items summary list under image
-                if (entry.itemsSummary != null && entry.itemsSummary!.isNotEmpty) ...[
+                if (entry.itemsSummary != null &&
+                    entry.itemsSummary!.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
@@ -316,7 +318,9 @@ extension _RoboflowMealAnalyzerHistory on _RoboflowMealAnalyzerWidgetState {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Logged Meal?'),
-        content: Text('Are you sure you want to remove "$name" from your logged meals history?'),
+        content: Text(
+          'Are you sure you want to remove "$name" from your logged meals history?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),

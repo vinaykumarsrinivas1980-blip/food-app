@@ -7,13 +7,12 @@ import '../../utils/security_utils.dart';
 import 'food_detector.dart';
 
 class GeminiFoodDetector implements FoodDetector {
-  GeminiFoodDetector({
-    String? apiKey,
-    String? model,
-    http.Client? client,
-  })  : _apiKey = (apiKey != null && apiKey.trim().isNotEmpty) ? apiKey : SecurityUtils.geminiApiKey,
-        _model = model ?? _defaultModel,
-        _client = client ?? http.Client();
+  GeminiFoodDetector({String? apiKey, String? model, http.Client? client})
+    : _apiKey = (apiKey != null && apiKey.trim().isNotEmpty)
+          ? apiKey
+          : SecurityUtils.geminiApiKey,
+      _model = model ?? _defaultModel,
+      _client = client ?? http.Client();
 
   static const String _defaultModel = 'gemini-3.5-flash';
 
@@ -51,15 +50,16 @@ class GeminiFoodDetector implements FoodDetector {
           'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$_apiKey',
         );
 
-        final response = await _client.post(
-          uri,
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': [
-              {
-                'parts': [
+        final response = await _client
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'contents': [
                   {
-                    'text': '''
+                    'parts': [
+                      {
+                        'text': '''
 Identify the food item shown in this image for a nutrition tracking application.
 Respond STRICTLY with a valid JSON object adhering to this schema:
 {
@@ -87,22 +87,23 @@ Rules:
 4. Provide up to 3 candidate alternatives.
 5. Return ONLY the raw JSON object without markdown formatting or code blocks.
 ''',
-                  },
-                  {
-                    'inlineData': {
-                      'mimeType': mimeType,
-                      'data': base64Encode(imageBytes),
-                    },
+                      },
+                      {
+                        'inlineData': {
+                          'mimeType': mimeType,
+                          'data': base64Encode(imageBytes),
+                        },
+                      },
+                    ],
                   },
                 ],
-              },
-            ],
-            'generationConfig': {
-              'temperature': 0.2,
-              'responseMimeType': 'application/json',
-            },
-          }),
-        ).timeout(const Duration(seconds: 15));
+                'generationConfig': {
+                  'temperature': 0.2,
+                  'responseMimeType': 'application/json',
+                },
+              }),
+            )
+            .timeout(const Duration(seconds: 15));
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final responseBody =
@@ -140,7 +141,10 @@ Rules:
   FoodDetectionResult _buildResultFromPayload(Map<String, dynamic> payload) {
     final foodName = (payload['foodName'] as String?)?.trim() ?? 'Unknown Food';
     final confidence = _parseDouble(payload['confidence'], fallback: 0.80);
-    final calories = _parseDouble(payload['estimatedCalories'], fallback: 200.0);
+    final calories = _parseDouble(
+      payload['estimatedCalories'],
+      fallback: 200.0,
+    );
     final protein = _parseDouble(payload['proteinGrams']);
     final carbs = _parseDouble(payload['carbsGrams']);
     final fat = _parseDouble(payload['fatGrams']);
@@ -156,7 +160,10 @@ Rules:
           alternatives.add(
             FoodDetectionResult(
               foodName: altName,
-              calories: _parseDouble(item['estimatedCalories'], fallback: calories),
+              calories: _parseDouble(
+                item['estimatedCalories'],
+                fallback: calories,
+              ),
               confidence: _parseDouble(item['confidence'], fallback: 0.50),
               source: FoodDetectionSource.gemini,
             ),

@@ -12,9 +12,9 @@ class WeightEntry {
   final double weight;
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'weight': weight,
-      };
+    'date': date.toIso8601String(),
+    'weight': weight,
+  };
 
   static WeightEntry? fromJson(Map<String, dynamic> json) {
     final dateRaw = json['date'];
@@ -92,7 +92,10 @@ class WeightService {
 
   void _emitSnapshot() {
     _controller.add(
-      WeightLogSnapshot(entries: List<WeightEntry>.from(_entries), lastUpdated: DateTime.now()),
+      WeightLogSnapshot(
+        entries: List<WeightEntry>.from(_entries),
+        lastUpdated: DateTime.now(),
+      ),
     );
   }
 
@@ -113,7 +116,11 @@ class WeightService {
           .toList()
         ..sort((a, b) => a.date.compareTo(b.date));
     } catch (error) {
-      AppLogger.warn('WeightService', 'Failed to decode weight logs', error: error);
+      AppLogger.warn(
+        'WeightService',
+        'Failed to decode weight logs',
+        error: error,
+      );
       return [];
     }
   }

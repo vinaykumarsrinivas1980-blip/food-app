@@ -30,7 +30,11 @@ extension _HealthBandWidgets on _HealthBandScreenState {
                   children: [
                     ScaleTransition(
                       scale: _pulseAnimation,
-                      child: const Icon(Icons.favorite_rounded, color: Color(0xFFFF3B5C), size: 22),
+                      child: const Icon(
+                        Icons.favorite_rounded,
+                        color: Color(0xFFFF3B5C),
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     const Flexible(
@@ -52,11 +56,16 @@ extension _HealthBandWidgets on _HealthBandScreenState {
               Flexible(
                 flex: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF3B5C).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFF3B5C).withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: const Color(0xFFFF3B5C).withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Text(
                     '${_data.bpm > 0 ? _data.bpm : "--"} BPM',
@@ -111,7 +120,11 @@ extension _HealthBandWidgets on _HealthBandScreenState {
                   'SpO2 Saturation',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -132,7 +145,10 @@ extension _HealthBandWidgets on _HealthBandScreenState {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Text('%', style: TextStyle(fontSize: 14, color: Colors.black54)),
+                const Text(
+                  '%',
+                  style: TextStyle(fontSize: 14, color: Colors.black54),
+                ),
               ],
             ),
           ),
@@ -144,7 +160,9 @@ extension _HealthBandWidgets on _HealthBandScreenState {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              _data.spo2 >= 95 ? 'Optimal' : (_data.spo2 > 0 ? 'Low SpO2' : 'No Signal'),
+              _data.spo2 >= 95
+                  ? 'Optimal'
+                  : (_data.spo2 > 0 ? 'Low SpO2' : 'No Signal'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -176,7 +194,10 @@ extension _HealthBandWidgets on _HealthBandScreenState {
                   color: Colors.teal.shade50,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.directions_walk_rounded, color: Colors.teal),
+                child: const Icon(
+                  Icons.directions_walk_rounded,
+                  color: Colors.teal,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -184,7 +205,11 @@ extension _HealthBandWidgets on _HealthBandScreenState {
                   'Band Steps',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -230,16 +255,29 @@ extension _HealthBandWidgets on _HealthBandScreenState {
           Expanded(
             child: Column(
               children: [
-                const Text('Active Burn', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const Text(
+                  'Active Burn',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 18),
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        color: Colors.orange,
+                        size: 18,
+                      ),
                       const SizedBox(width: 4),
-                      Text('$calories kcal', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        '$calories kcal',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -250,16 +288,29 @@ extension _HealthBandWidgets on _HealthBandScreenState {
           Expanded(
             child: Column(
               children: [
-                const Text('Est. Distance', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const Text(
+                  'Est. Distance',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.map_rounded, color: Colors.blue, size: 18),
+                      const Icon(
+                        Icons.map_rounded,
+                        color: Colors.blue,
+                        size: 18,
+                      ),
                       const SizedBox(width: 4),
-                      Text('$distanceKm km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        '$distanceKm km',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -284,7 +335,11 @@ extension _HealthBandWidgets on _HealthBandScreenState {
         children: [
           const Text(
             'Hardware Telemetry',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black87),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: Colors.black87,
+            ),
           ),
           const SizedBox(height: 10),
           _telemetryRow('Brain MCU', 'ESP32 (GPIO21 / GPIO22)'),
@@ -333,7 +388,11 @@ extension _HealthBandWidgets on _HealthBandScreenState {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'monospace'),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'monospace',
+              ),
             ),
           ),
         ],
@@ -370,5 +429,6 @@ class PulsePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant PulsePainter oldDelegate) => oldDelegate.bpm != bpm;
+  bool shouldRepaint(covariant PulsePainter oldDelegate) =>
+      oldDelegate.bpm != bpm;
 }

@@ -5,10 +5,7 @@ import '../widgets/water_tracker_card.dart';
 import 'home_screen.dart';
 
 class WellnessScreen extends StatelessWidget {
-  const WellnessScreen({
-    super.key,
-    this.showBottomNav = true,
-  });
+  const WellnessScreen({super.key, this.showBottomNav = true});
 
   final bool showBottomNav;
 

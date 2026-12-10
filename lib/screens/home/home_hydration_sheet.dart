@@ -160,11 +160,7 @@ class _HydrationSheetState extends State<_HydrationSheet> {
           children: [
             Row(
               children: [
-                _HydrationBottle(
-                  progress: progress,
-                  liters: today,
-                  goal: goal,
-                ),
+                _HydrationBottle(progress: progress, liters: today, goal: goal),
                 const SizedBox(width: 18),
                 Expanded(
                   child: Column(
@@ -224,8 +220,9 @@ class _HydrationSheetState extends State<_HydrationSheet> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Add custom (L)',
                     ),
@@ -264,9 +261,9 @@ class _HydrationSheetState extends State<_HydrationSheet> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _error!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.redAccent,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.redAccent),
                 ),
               ),
             ],
@@ -275,9 +272,9 @@ class _HydrationSheetState extends State<_HydrationSheet> {
               alignment: Alignment.centerLeft,
               child: Text(
                 'Daily goal (max 6 L)',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             Slider(
@@ -310,4 +307,3 @@ class _HydrationSheetState extends State<_HydrationSheet> {
     );
   }
 }
-

@@ -82,9 +82,7 @@ class ProgressTrackingCard extends StatelessWidget {
       ..sort((a, b) => a.date.compareTo(b.date));
     final delta = sorted.last.weight - sorted.first.weight;
     final formatted = delta.toStringAsFixed(1);
-    return delta >= 0
-        ? '+$formatted kg change'
-        : '$formatted kg change';
+    return delta >= 0 ? '+$formatted kg change' : '$formatted kg change';
   }
 
   List<WeightPoint> _buildWeightPoints(List<WeightEntry> entries) {
@@ -100,10 +98,9 @@ class ProgressTrackingCard extends StatelessWidget {
 
     final sorted = List<WeightEntry>.from(entries)
       ..sort((a, b) => a.date.compareTo(b.date));
-    final subset =
-        sorted.length <= labels.length
-            ? sorted
-            : sorted.sublist(sorted.length - labels.length);
+    final subset = sorted.length <= labels.length
+        ? sorted
+        : sorted.sublist(sorted.length - labels.length);
     final startIndex = labels.length - subset.length;
     for (var i = 0; i < subset.length; i++) {
       points[startIndex + i] = WeightPoint(
@@ -126,8 +123,7 @@ class ProgressTrackingCard extends StatelessWidget {
         return StreamBuilder<WeeklyStepsSnapshot>(
           stream: StepsService.instance.weeklyStepsStream,
           builder: (context, stepsSnapshot) {
-            final avgSteps =
-                stepsSnapshot.data?.averageSteps ?? 0;
+            final avgSteps = stepsSnapshot.data?.averageSteps ?? 0;
 
             return StreamBuilder<WorkoutSummary>(
               stream: WorkoutService.instance.summaryStream,
@@ -193,9 +189,7 @@ class ProgressTrackingCard extends StatelessWidget {
                           const SizedBox(height: 10),
                           Text(
                             summary,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
+                            style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(color: const Color(0xFF425066)),
                           ),
                           const SizedBox(height: 16),
@@ -206,9 +200,7 @@ class ProgressTrackingCard extends StatelessWidget {
                           const SizedBox(height: 10),
                           Text(
                             'Weekly stats',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: const Color(0xFF111111),
                                   fontWeight: FontWeight.w700,
@@ -410,4 +402,3 @@ class _WeightTrendPainter extends CustomPainter {
     return oldDelegate.points != points;
   }
 }
-

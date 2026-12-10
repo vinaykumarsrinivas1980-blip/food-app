@@ -30,7 +30,11 @@ class CalzMascotWidget extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF7A59), Color(0xFFFF5252), Color(0xFFFF9100)],
+                colors: [
+                  Color(0xFFFF7A59),
+                  Color(0xFFFF5252),
+                  Color(0xFFFF9100),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -51,7 +55,10 @@ class CalzMascotWidget extends StatelessWidget {
                   height: size * 0.86,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 2),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      width: 2,
+                    ),
                     color: Colors.white.withValues(alpha: 0.12),
                   ),
                 ),
@@ -84,7 +91,10 @@ class CalzMascotWidget extends StatelessWidget {
               top: -4,
               right: -4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFC107),
                   borderRadius: BorderRadius.circular(16),
@@ -129,7 +139,7 @@ class CalzMascotWidget extends StatelessWidget {
       height: parentSize * 0.11,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular( parentSize * 0.05),
+        borderRadius: BorderRadius.circular(parentSize * 0.05),
       ),
       child: Center(
         child: Container(

@@ -75,7 +75,9 @@ class _CalibrationSheetState extends State<_CalibrationSheet> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Calibration saved (x${factor.toStringAsFixed(2)}).')),
+        SnackBar(
+          content: Text('Calibration saved (x${factor.toStringAsFixed(2)}).'),
+        ),
       );
   }
 
@@ -119,9 +121,9 @@ class _CalibrationSheetState extends State<_CalibrationSheet> {
               const SizedBox(height: 8),
               Text(
                 'Walk a known number of steps, then confirm how many you actually took.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: const Color(0xFF6F6A64),
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: const Color(0xFF6F6A64)),
               ),
               const SizedBox(height: 16),
               if (!live)
@@ -321,9 +323,9 @@ class _HourAxisLabels extends StatelessWidget {
           .map(
             (label) => Text(
               label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: const Color(0xFF8A8580),
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: const Color(0xFF8A8580)),
             ),
           )
           .toList(),

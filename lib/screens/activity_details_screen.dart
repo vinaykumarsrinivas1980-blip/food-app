@@ -11,7 +11,6 @@ import 'home_screen.dart';
 part 'activity_details_cards.dart';
 part 'activity_details_charts.dart';
 
-
 class ActivityDetailsScreen extends StatelessWidget {
   const ActivityDetailsScreen({super.key, this.authService});
 
@@ -143,8 +142,7 @@ class ActivityDetailsScreen extends StatelessWidget {
                         ),
                         actions: [
                           TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
                             child: const Text('Close'),
                           ),
                         ],
@@ -218,10 +216,9 @@ class ActivityDetailsScreen extends StatelessWidget {
             stream: StepsService.instance.stepsStream,
             builder: (context, stepsSnapshot) {
               final stepsData = stepsSnapshot.data;
-              final stepsToday =
-                  stepsData?.status == StepsStatus.live
-                      ? (stepsData?.stepsToday ?? 0)
-                      : 0;
+              final stepsToday = stepsData?.status == StepsStatus.live
+                  ? (stepsData?.stepsToday ?? 0)
+                  : 0;
               final status = stepsData?.status ?? StepsStatus.unavailable;
               final showStatus =
                   stepsSnapshot.hasData && status != StepsStatus.live;
@@ -231,22 +228,20 @@ class ActivityDetailsScreen extends StatelessWidget {
                 builder: (context, hourlySnapshot) {
                   final values =
                       hourlySnapshot.data?.stepsPerHour ??
-                          List<int>.filled(24, 0);
+                      List<int>.filled(24, 0);
                   final hourlyTotal = values.fold<int>(
                     0,
                     (sum, value) => sum + value,
                   );
-                  final totalSteps =
-                      stepsToday > 0 ? stepsToday : hourlyTotal;
+                  final totalSteps = stepsToday > 0 ? stepsToday : hourlyTotal;
                   final maxValue = values.fold<int>(
                     0,
                     (max, value) => value > max ? value : max,
                   );
                   final peakIndex = values.indexOf(maxValue);
-                  final peakLabel =
-                      maxValue == 0
-                          ? '0 steps'
-                          : '${_hourLabel(peakIndex)} - $maxValue steps';
+                  final peakLabel = maxValue == 0
+                      ? '0 steps'
+                      : '${_hourLabel(peakIndex)} - $maxValue steps';
 
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
@@ -264,11 +259,11 @@ class ActivityDetailsScreen extends StatelessWidget {
                       _CalibrationCard(
                         factor: StepsService.instance.calibrationFactor,
                         onCalibrate: () => _showCalibrationSheet(context),
-                        onReset:
-                            StepsService.instance.calibrationFactor == 1.0
-                                ? null
-                                : () => StepsService.instance
-                                    .setCalibrationFactor(1.0),
+                        onReset: StepsService.instance.calibrationFactor == 1.0
+                            ? null
+                            : () => StepsService.instance.setCalibrationFactor(
+                                1.0,
+                              ),
                       ),
                       const SizedBox(height: 18),
                       _SummaryStrip(
@@ -309,4 +304,3 @@ class ActivityDetailsScreen extends StatelessWidget {
     return '${index - 12} PM';
   }
 }
-

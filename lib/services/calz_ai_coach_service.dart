@@ -28,7 +28,8 @@ class CalzAICoachService {
   Future<String> generateDailyHealthSummary() async {
     final cals = FoodLogService.instance.getTodayCalories().toInt();
     final steps = StepsService.instance.currentSnapshot.stepsToday;
-    final water = (HydrationService.instance.currentSnapshot.todayLiters * 1000).toInt();
+    final water = (HydrationService.instance.currentSnapshot.todayLiters * 1000)
+        .toInt();
     final bandData = ESP32HealthBandService.instance.currentData;
 
     final entries = FoodLogService.instance.currentEntries;
@@ -43,7 +44,8 @@ class CalzAICoachService {
         ? '${bandData.spo2}%'
         : '98% (Optimal Blood Oxygen)';
 
-    final promptText = '''
+    final promptText =
+        '''
 You are "ARTI AI Health Coach", an expert clinical nutritionist and personal health advisor for the "ARTI Health" app.
 Analyze the user's live daily telemetry and metrics:
 
@@ -64,7 +66,16 @@ Write an exceptionally high-quality, professional, encouraging, and structured h
 Keep the tone expert, motivating, friendly, and structured with clean bullet points and emoji headers!
 ''';
 
-    return _queryGeminiAI(promptText, fallbackText: _buildFallbackSummary(cals, steps, water, bandData, loggedFoodNames));
+    return _queryGeminiAI(
+      promptText,
+      fallbackText: _buildFallbackSummary(
+        cals,
+        steps,
+        water,
+        bandData,
+        loggedFoodNames,
+      ),
+    );
   }
 
   /// Handles user chat messages with ARTI AI Coach
@@ -72,7 +83,8 @@ Keep the tone expert, motivating, friendly, and structured with clean bullet poi
     final sanitizedQuestion = SecurityUtils.sanitizeInput(question);
     final cals = FoodLogService.instance.getTodayCalories().toInt();
     final steps = StepsService.instance.currentSnapshot.stepsToday;
-    final water = (HydrationService.instance.currentSnapshot.todayLiters * 1000).toInt();
+    final water = (HydrationService.instance.currentSnapshot.todayLiters * 1000)
+        .toInt();
     final bandData = ESP32HealthBandService.instance.currentData;
 
     final entries = FoodLogService.instance.currentEntries;
@@ -80,7 +92,8 @@ Keep the tone expert, motivating, friendly, and structured with clean bullet poi
         ? entries.take(4).map((e) => e.name).join(', ')
         : 'No meals logged yet today';
 
-    final promptText = '''
+    final promptText =
+        '''
 You are "ARTI AI Health Coach", a senior clinical nutritionist and health advisor in the "ARTI Health" app.
 User's Live Data:
 - Calories: $cals / 2000 kcal | Meals: $loggedFoodNames
@@ -93,10 +106,16 @@ USER QUESTION: "$sanitizedQuestion"
 Provide a detailed, highly accurate, structured answer using bullet points, specific food suggestions, and actionable health guidance tailored directly to their current metrics!
 ''';
 
-    return _queryGeminiAI(promptText, fallbackText: _buildFallbackAnswer(sanitizedQuestion, cals, steps, water));
+    return _queryGeminiAI(
+      promptText,
+      fallbackText: _buildFallbackAnswer(sanitizedQuestion, cals, steps, water),
+    );
   }
 
-  Future<String> _queryGeminiAI(String promptText, {required String fallbackText}) async {
+  Future<String> _queryGeminiAI(
+    String promptText, {
+    required String fallbackText,
+  }) async {
     final apiKey = SecurityUtils.geminiApiKey;
     if (apiKey.isEmpty) {
       AppLogger.info(
@@ -118,23 +137,25 @@ Provide a detailed, highly accurate, structured answer using bullet points, spec
       );
 
       try {
-        final response = await http.post(
-          uri,
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': [
-              {
-                'parts': [
-                  {'text': promptText},
+        final response = await http
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'contents': [
+                  {
+                    'parts': [
+                      {'text': promptText},
+                    ],
+                  },
                 ],
-              },
-            ],
-            'generationConfig': {
-              'temperature': 0.2,
-              'maxOutputTokens': 700,
-            },
-          }),
-        ).timeout(const Duration(seconds: 12));
+                'generationConfig': {
+                  'temperature': 0.2,
+                  'maxOutputTokens': 700,
+                },
+              }),
+            )
+            .timeout(const Duration(seconds: 12));
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -163,7 +184,13 @@ Provide a detailed, highly accurate, structured answer using bullet points, spec
     return fallbackText;
   }
 
-  String _buildFallbackSummary(int cals, int steps, int water, HealthBandData bandData, String loggedFoodNames) {
+  String _buildFallbackSummary(
+    int cals,
+    int steps,
+    int water,
+    HealthBandData bandData,
+    String loggedFoodNames,
+  ) {
     final calsRemaining = (2000 - cals).clamp(0, 2000);
     final stepsRemaining = (10000 - steps).clamp(0, 10000);
 
@@ -185,7 +212,10 @@ You're maintaining a steady pace today with **$cals kcal** consumed and **$steps
 
   String _buildFallbackAnswer(String question, int cals, int steps, int water) {
     final q = question.toLowerCase();
-    if (q.contains('dinner') || q.contains('food') || q.contains('eat') || q.contains('snack')) {
+    if (q.contains('dinner') ||
+        q.contains('food') ||
+        q.contains('eat') ||
+        q.contains('snack')) {
       return '''
 🥗 **ARTI Nutrition Recommendation**
 - **Current Calories Logged**: $cals kcal.
@@ -194,14 +224,19 @@ You're maintaining a steady pace today with **$cals kcal** consumed and **$steps
   • **Carbs & Fiber**: 2 Whole Wheat Rotis or Brown Rice with Cucumber Salad.
 - **Tip**: Keep your evening meal balanced and avoid heavy fried foods right before bedtime.
 ''';
-    } else if (q.contains('step') || q.contains('walk') || q.contains('activity') || q.contains('run')) {
+    } else if (q.contains('step') ||
+        q.contains('walk') ||
+        q.contains('activity') ||
+        q.contains('run')) {
       return '''
 🏃 **Physical Activity Insights**
 - **Today's Step Count**: $steps steps.
 - **Distance Covered**: ~${(steps * 0.00075).toStringAsFixed(1)} km.
 - **Recommendation**: A light 15-20 minute brisk walk this evening will easily burn ~120 extra kcal and hit your 10,000 daily step goal!
 ''';
-    } else if (q.contains('water') || q.contains('drink') || q.contains('hydrate')) {
+    } else if (q.contains('water') ||
+        q.contains('drink') ||
+        q.contains('hydrate')) {
       return '''
 💧 **Hydration Telemetry**
 - **Today's Water Intake**: ${water}ml / 2500ml.

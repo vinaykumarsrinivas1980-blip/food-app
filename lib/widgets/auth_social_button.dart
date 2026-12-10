@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 enum AuthSocialBrand { facebook, google }
 
 class AuthSocialButton extends StatelessWidget {
-  const AuthSocialButton({
-    super.key,
-    required this.brand,
-    this.onTap,
-  });
+  const AuthSocialButton({super.key, required this.brand, this.onTap});
 
   final AuthSocialBrand brand;
   final VoidCallback? onTap;
@@ -36,10 +32,7 @@ class AuthSocialButton extends StatelessWidget {
       alignment: Alignment.center,
       child: Padding(
         padding: const EdgeInsets.all(8),
-        child: Image.asset(
-          _assetPath(brand),
-          fit: BoxFit.contain,
-        ),
+        child: Image.asset(_assetPath(brand), fit: BoxFit.contain),
       ),
     );
 

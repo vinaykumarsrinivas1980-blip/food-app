@@ -33,15 +33,12 @@ class RoboflowNutritionService {
         final request = http.MultipartRequest('POST', uri);
 
         request.files.add(
-          http.MultipartFile.fromBytes(
-            'image',
-            imageBytes,
-            filename: filename,
-          ),
+          http.MultipartFile.fromBytes('image', imageBytes, filename: filename),
         );
 
-        final streamedResponse =
-            await request.send().timeout(const Duration(seconds: 25));
+        final streamedResponse = await request.send().timeout(
+          const Duration(seconds: 25),
+        );
         final response = await http.Response.fromStream(streamedResponse);
 
         if (response.statusCode == 200) {
@@ -50,7 +47,9 @@ class RoboflowNutritionService {
 
           if (result.items.isNotEmpty) {
             final filteredItems = result.items
-                .where((item) => (item.confidence ?? 1.0) >= confidenceThreshold)
+                .where(
+                  (item) => (item.confidence ?? 1.0) >= confidenceThreshold,
+                )
                 .toList();
 
             if (filteredItems.length != result.items.length) {
@@ -95,7 +94,9 @@ class RoboflowNutritionService {
     double? portionGrams,
   }) async {
     final sanitizedFood = SecurityUtils.sanitizeInput(foodText);
-    final sanitizedGrams = portionGrams != null ? SecurityUtils.sanitizeNumeric(portionGrams) : null;
+    final sanitizedGrams = portionGrams != null
+        ? SecurityUtils.sanitizeNumeric(portionGrams)
+        : null;
     final apiKey = SecurityUtils.geminiApiKey;
 
     if (apiKey.isEmpty) {
@@ -116,7 +117,8 @@ class RoboflowNutritionService {
         ? 'The user specified a total portion weight of ${sanitizedGrams.toInt()} grams.'
         : 'The user did not specify exact weight, estimate a typical serving weight in grams.';
 
-    final promptText = '''
+    final promptText =
+        '''
 The user ate the following meal: "$sanitizedFood".
 $weightStr
 Calculate accurate calories and macronutrients (protein, carbs, fat in grams) for this specified food and weight.
@@ -151,23 +153,25 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
       );
 
       try {
-        final response = await http.post(
-          uri,
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': [
-              {
-                'parts': [
-                  {'text': promptText},
+        final response = await http
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'contents': [
+                  {
+                    'parts': [
+                      {'text': promptText},
+                    ],
+                  },
                 ],
-              },
-            ],
-            'generationConfig': {
-              'temperature': 0.2,
-              'responseMimeType': 'application/json',
-            },
-          }),
-        ).timeout(const Duration(seconds: 15));
+                'generationConfig': {
+                  'temperature': 0.2,
+                  'responseMimeType': 'application/json',
+                },
+              }),
+            )
+            .timeout(const Duration(seconds: 15));
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -182,7 +186,8 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
                 final end = text.lastIndexOf('}');
                 if (start != -1 && end > start) {
                   final jsonPayload =
-                      jsonDecode(text.substring(start, end + 1)) as Map<String, dynamic>;
+                      jsonDecode(text.substring(start, end + 1))
+                          as Map<String, dynamic>;
                   final result = IndianMealResult.fromMap(jsonPayload);
                   if (!result.isFood || !result.success) {
                     return result;
@@ -193,7 +198,8 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
                   if (!result.isFood || !result.success) {
                     return result;
                   }
-                  if (result.items.isNotEmpty || result.totals.totalCaloriesKcal > 0) {
+                  if (result.items.isNotEmpty ||
+                      result.totals.totalCaloriesKcal > 0) {
                     return result;
                   }
                 }
@@ -219,7 +225,9 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
     String sanitizedFood,
     double? sanitizedGrams,
   ) {
-    final double weight = (sanitizedGrams != null && sanitizedGrams > 0) ? sanitizedGrams : 200.0;
+    final double weight = (sanitizedGrams != null && sanitizedGrams > 0)
+        ? sanitizedGrams
+        : 200.0;
     final double estimatedCals = (weight * 1.5).roundToDouble();
     final double estimatedProtein = (weight * 0.06).roundToDouble();
     final double estimatedCarbs = (weight * 0.20).roundToDouble();
@@ -249,7 +257,9 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
     );
   }
 
-  Future<IndianMealResult> _analyzeWithDirectAIVision(Uint8List imageBytes) async {
+  Future<IndianMealResult> _analyzeWithDirectAIVision(
+    Uint8List imageBytes,
+  ) async {
     final apiKey = SecurityUtils.geminiApiKey;
     if (apiKey.isEmpty) {
       AppLogger.warn(
@@ -266,7 +276,8 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
           totalFatG: 0,
         ),
         items: [],
-        error: 'Meal image AI is not configured. Start the backend server or pass GEMINI_API_KEY, or use text entry below.',
+        error:
+            'Meal image AI is not configured. Start the backend server or pass GEMINI_API_KEY, or use text entry below.',
       );
     }
     final candidateModels = [
@@ -281,15 +292,16 @@ Respond STRICTLY with a valid JSON object adhering to this schema:
       );
 
       try {
-        final response = await http.post(
-          uri,
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': [
-              {
-                'parts': [
+        final response = await http
+            .post(
+              uri,
+              headers: const {'Content-Type': 'application/json'},
+              body: jsonEncode({
+                'contents': [
                   {
-                    'text': '''
+                    'parts': [
+                      {
+                        'text': '''
 Carefully inspect this image as an AI nutritional assistant.
 Step 1: Check if the image contains edible food, cooked dishes, fruits, vegetables, snacks, or drinks.
 If the image DOES NOT contain food (for example, if it shows people, faces, crowds, selfies, clothing, buildings, animals, cars, paper/documents, electronic devices, furniture, or non-food objects):
@@ -327,22 +339,23 @@ Respond STRICTLY with valid JSON:
   "disclaimer": "AI Vision estimated portion & nutrition."
 }
 ''',
-                  },
-                  {
-                    'inlineData': {
-                      'mimeType': 'image/jpeg',
-                      'data': base64Encode(imageBytes),
-                    },
+                      },
+                      {
+                        'inlineData': {
+                          'mimeType': 'image/jpeg',
+                          'data': base64Encode(imageBytes),
+                        },
+                      },
+                    ],
                   },
                 ],
-              },
-            ],
-            'generationConfig': {
-              'temperature': 0.2,
-              'responseMimeType': 'application/json',
-            },
-          }),
-        ).timeout(const Duration(seconds: 15));
+                'generationConfig': {
+                  'temperature': 0.2,
+                  'responseMimeType': 'application/json',
+                },
+              }),
+            )
+            .timeout(const Duration(seconds: 15));
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -357,9 +370,11 @@ Respond STRICTLY with valid JSON:
                 final end = text.lastIndexOf('}');
                 if (start != -1 && end > start) {
                   final jsonPayload =
-                      jsonDecode(text.substring(start, end + 1)) as Map<String, dynamic>;
+                      jsonDecode(text.substring(start, end + 1))
+                          as Map<String, dynamic>;
                   final result = IndianMealResult.fromMap(jsonPayload);
-                  if (result.items.isNotEmpty || result.totals.totalCaloriesKcal > 0) {
+                  if (result.items.isNotEmpty ||
+                      result.totals.totalCaloriesKcal > 0) {
                     return result;
                   }
                 }
@@ -388,7 +403,8 @@ Respond STRICTLY with valid JSON:
         totalFatG: 0,
       ),
       items: [],
-      error: 'Unable to detect food in this image. Please take a clear, well-lit photo of your meal or use the text entry option.',
+      error:
+          'Unable to detect food in this image. Please take a clear, well-lit photo of your meal or use the text entry option.',
     );
   }
 }

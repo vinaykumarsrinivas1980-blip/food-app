@@ -48,4 +48,3 @@ class WeeklyStepsSnapshot {
 }
 
 enum StepsStatus { live, permissionRequired, unavailable }
-

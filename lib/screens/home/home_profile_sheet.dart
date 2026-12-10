@@ -13,10 +13,9 @@ class _DashboardHeader extends StatelessWidget {
         ? dashboard.currentWeightLabel
         : '${profile!.weight!.toStringAsFixed(1)} kg';
     final goalLabel = profile?.goal ?? dashboard.goalLabel;
-    final professionLabel =
-        (profile?.profession?.trim().isNotEmpty ?? false)
-            ? profile!.profession!.trim()
-            : 'Not set';
+    final professionLabel = (profile?.profession?.trim().isNotEmpty ?? false)
+        ? profile!.profession!.trim()
+        : 'Not set';
     final bio = profile?.bio?.trim();
 
     showModalBottomSheet<void>(
@@ -46,20 +45,14 @@ class _DashboardHeader extends StatelessWidget {
                         children: [
                           Text(
                             dashboard.name,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             dashboard.email,
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: const Color(0xFF6F6A64),
-                                ),
+                                ?.copyWith(color: const Color(0xFF6F6A64)),
                           ),
                         ],
                       ),
@@ -139,9 +132,7 @@ class _DashboardHeader extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    (bio == null || bio.isEmpty)
-                        ? 'No bio added yet.'
-                        : bio,
+                    (bio == null || bio.isEmpty) ? 'No bio added yet.' : bio,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: const Color(0xFF6F6A64),
                     ),
@@ -241,7 +232,8 @@ class _DashboardHeader extends StatelessWidget {
           children: [
             _HeaderActionButton(
               icon: Icons.bluetooth_connected,
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.healthBand),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.healthBand),
             ),
             const SizedBox(width: 10),
             InkWell(
@@ -261,8 +253,10 @@ class _DashboardHeader extends StatelessWidget {
   }
 
   String _initialsFromName(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty);
     final initials = parts.take(2).map((part) => part[0]).join();
     return initials.isEmpty ? 'H' : initials.toUpperCase();
   }
@@ -293,7 +287,11 @@ class _HeaderChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: foregroundColor ?? const Color(0xFF111111)),
+          Icon(
+            icon,
+            size: 18,
+            color: foregroundColor ?? const Color(0xFF111111),
+          ),
           const SizedBox(width: 8),
           Text(
             label,
@@ -419,10 +417,7 @@ class _ProfileAvatar extends StatelessWidget {
         ),
         image: imageProvider == null
             ? null
-            : DecorationImage(
-                image: imageProvider,
-                fit: BoxFit.cover,
-              ),
+            : DecorationImage(image: imageProvider, fit: BoxFit.cover),
       ),
       alignment: Alignment.center,
       child: hasPhoto
@@ -469,4 +464,3 @@ class _ProfileAvatar extends StatelessWidget {
     return FileImage(file);
   }
 }
-

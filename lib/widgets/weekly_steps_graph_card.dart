@@ -46,10 +46,17 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
 
             final List<DailyStepsEntry> history30 = [];
             for (var i = 29; i >= 0; i--) {
-              final date = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+              final date = DateTime(
+                now.year,
+                now.month,
+                now.day,
+              ).subtract(Duration(days: i));
               int steps = 0;
               final match = monthlyHistory.firstWhere(
-                (h) => h.date.year == date.year && h.date.month == date.month && h.date.day == date.day,
+                (h) =>
+                    h.date.year == date.year &&
+                    h.date.month == date.month &&
+                    h.date.day == date.day,
                 orElse: () => DailyStepsEntry(date: date, steps: 0),
               );
               steps = match.steps;
@@ -66,7 +73,10 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
             for (final entry in history30) {
               if (entry.steps > maxStep) maxStep = entry.steps;
             }
-            final double highestValue = math.max(maxStep.toDouble(), stepGoal * 1.15);
+            final double highestValue = math.max(
+              maxStep.toDouble(),
+              stepGoal * 1.15,
+            );
 
             final isTodaySelected = safeIndex == 29;
             final dateLabel = isTodaySelected
@@ -98,7 +108,8 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                           children: [
                             Text(
                               '30-Day Activity Calendar',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
                                     color: const Color(0xFF111111),
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -106,9 +117,8 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                             const SizedBox(height: 4),
                             Text(
                               'Scroll horizontally to view 30 days history',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: const Color(0xFF6F6A64),
-                                  ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: const Color(0xFF6F6A64)),
                             ),
                           ],
                         ),
@@ -117,7 +127,10 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                       Flexible(
                         flex: 0,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE8F5E9),
                             borderRadius: BorderRadius.circular(20),
@@ -125,7 +138,11 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.directions_walk_rounded, size: 16, color: Color(0xFF2E7D32)),
+                              const Icon(
+                                Icons.directions_walk_rounded,
+                                size: 16,
+                                color: Color(0xFF2E7D32),
+                              ),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
@@ -159,7 +176,10 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                         children: List.generate(history30.length, (index) {
                           final entry = history30[index];
                           final steps = entry.steps;
-                          final heightFactor = (steps / highestValue).clamp(0.05, 1.0);
+                          final heightFactor = (steps / highestValue).clamp(
+                            0.05,
+                            1.0,
+                          );
                           final isSelected = index == safeIndex;
                           final meetsGoal = steps >= stepGoal;
                           final isToday = index == 29;
@@ -175,7 +195,9 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                               });
                             },
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                               child: SizedBox(
                                 width: 32,
                                 child: Column(
@@ -185,11 +207,20 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                                       FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Container(
-                                          margin: const EdgeInsets.only(bottom: 4),
-                                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 4,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: meetsGoal ? const Color(0xFF2E7D32) : const Color(0xFF111111),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: meetsGoal
+                                                ? const Color(0xFF2E7D32)
+                                                : const Color(0xFF111111),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: Text(
                                             '$steps',
@@ -204,7 +235,9 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                                     else
                                       const SizedBox(height: 14),
                                     AnimatedContainer(
-                                      duration: const Duration(milliseconds: 250),
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
                                       width: isSelected ? 18 : 12,
                                       height: 100 * heightFactor,
                                       decoration: BoxDecoration(
@@ -212,10 +245,19 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                                           begin: Alignment.bottomCenter,
                                           end: Alignment.topCenter,
                                           colors: meetsGoal
-                                              ? [const Color(0xFF2E7D32), const Color(0xFF4CAF50)]
+                                              ? [
+                                                  const Color(0xFF2E7D32),
+                                                  const Color(0xFF4CAF50),
+                                                ]
                                               : (isSelected
-                                                  ? [const Color(0xFF1565C0), const Color(0xFF64B5F6)]
-                                                  : [const Color(0xFFE2DDD5), const Color(0xFFF4F1EC)]),
+                                                    ? [
+                                                        const Color(0xFF1565C0),
+                                                        const Color(0xFF64B5F6),
+                                                      ]
+                                                    : [
+                                                        const Color(0xFFE2DDD5),
+                                                        const Color(0xFFF4F1EC),
+                                                      ]),
                                         ),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
@@ -227,8 +269,14 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                                         dayLabel,
                                         style: TextStyle(
                                           fontSize: 9,
-                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                          color: isToday ? const Color(0xFFFF6A1B) : (isSelected ? const Color(0xFF1565C0) : const Color(0xFF8C867E)),
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                          color: isToday
+                                              ? const Color(0xFFFF6A1B)
+                                              : (isSelected
+                                                    ? const Color(0xFF1565C0)
+                                                    : const Color(0xFF8C867E)),
                                         ),
                                       ),
                                     ),
@@ -260,16 +308,25 @@ class _WeeklyStepsGraphCardState extends State<WeeklyStepsGraphCard> {
                             subtitle: 'Active Burn',
                           ),
                         ),
-                        Container(height: 24, width: 1, color: Colors.grey.shade300),
+                        Container(
+                          height: 24,
+                          width: 1,
+                          color: Colors.grey.shade300,
+                        ),
                         Expanded(
                           child: _ActivityStatTile(
                             icon: Icons.place_rounded,
                             iconColor: const Color(0xFF1565C0),
-                            title: '${(selectedSteps * 0.00075).toStringAsFixed(1)} km',
+                            title:
+                                '${(selectedSteps * 0.00075).toStringAsFixed(1)} km',
                             subtitle: 'Distance',
                           ),
                         ),
-                        Container(height: 24, width: 1, color: Colors.grey.shade300),
+                        Container(
+                          height: 24,
+                          width: 1,
+                          color: Colors.grey.shade300,
+                        ),
                         Expanded(
                           child: _ActivityStatTile(
                             icon: Icons.timer_rounded,
@@ -334,10 +391,7 @@ class _ActivityStatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF8C867E),
-            ),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF8C867E)),
           ),
         ],
       ),

@@ -31,17 +31,21 @@ class IndianMealItem {
           .toList();
     }
 
-    final double kcal = (data['kcal'] ?? data['calories_kcal'] ?? data['calories'] ?? 0).toDouble();
+    final double kcal =
+        (data['kcal'] ?? data['calories_kcal'] ?? data['calories'] ?? 0)
+            .toDouble();
 
     return IndianMealItem(
       name: (data['name'] ?? data['item_name'] ?? 'Food Item').toString(),
       caloriesKcal: kcal,
-      portionGrams: (data['estimated_weight_g'] ?? data['portion'] ?? 100).toDouble(),
+      portionGrams: (data['estimated_weight_g'] ?? data['portion'] ?? 100)
+          .toDouble(),
       category: (data['category'] ?? 'Indian Food').toString(),
       notes: (data['notes'] ?? '').toString(),
       confidence: (data['confidence'] as num?)?.toDouble(),
       proteinG: (data['protein_g'] ?? data['protein'] as num?)?.toDouble(),
-      carbG: (data['carb_g'] ?? data['carbs_g'] ?? data['carbs'] as num?)?.toDouble(),
+      carbG: (data['carb_g'] ?? data['carbs_g'] ?? data['carbs'] as num?)
+          ?.toDouble(),
       fatG: (data['fat_g'] ?? data['fat'] as num?)?.toDouble(),
       box: parsedBox,
     );
@@ -63,10 +67,17 @@ class IndianMealTotals {
 
   factory IndianMealTotals.fromMap(Map<String, dynamic> data) {
     return IndianMealTotals(
-      totalCaloriesKcal: (data['kcal'] ?? data['total_calories_kcal'] ?? data['calories'] ?? 0).toDouble(),
-      totalProteinG: (data['protein_g'] ?? data['total_protein_g'] ?? data['protein'] ?? 0).toDouble(),
-      totalCarbsG: (data['carb_g'] ?? data['total_carbs_g'] ?? data['carbs_g'] ?? 0).toDouble(),
-      totalFatG: (data['fat_g'] ?? data['total_fat_g'] ?? data['fat'] ?? 0).toDouble(),
+      totalCaloriesKcal:
+          (data['kcal'] ?? data['total_calories_kcal'] ?? data['calories'] ?? 0)
+              .toDouble(),
+      totalProteinG:
+          (data['protein_g'] ?? data['total_protein_g'] ?? data['protein'] ?? 0)
+              .toDouble(),
+      totalCarbsG:
+          (data['carb_g'] ?? data['total_carbs_g'] ?? data['carbs_g'] ?? 0)
+              .toDouble(),
+      totalFatG: (data['fat_g'] ?? data['total_fat_g'] ?? data['fat'] ?? 0)
+          .toDouble(),
     );
   }
 }
@@ -110,7 +121,9 @@ class IndianMealResult {
         scaleReference: data['scale_reference']?.toString(),
         referenceObject: data['reference_object']?.toString(),
         disclaimer: data['disclaimer']?.toString(),
-        error: parsedError ?? 'No food detected in this image. Please take or upload a clear photo of your meal.',
+        error:
+            parsedError ??
+            'No food detected in this image. Please take or upload a clear photo of your meal.',
       );
     }
 
@@ -120,12 +133,33 @@ class IndianMealResult {
         .map((item) => IndianMealItem.fromMap(item.cast<String, dynamic>()))
         .toList();
 
-    final Map<String, dynamic> totalsData = (data['totals'] ?? data['meal_totals']) as Map<String, dynamic>? ?? {};
+    final Map<String, dynamic> totalsData =
+        (data['totals'] ?? data['meal_totals']) as Map<String, dynamic>? ?? {};
 
-    double calcKcal = (totalsData['kcal'] ?? totalsData['total_calories_kcal'] ?? totalsData['calories'] ?? 0).toDouble();
-    double calcProtein = (totalsData['protein_g'] ?? totalsData['total_protein_g'] ?? totalsData['protein'] ?? 0).toDouble();
-    double calcCarbs = (totalsData['carb_g'] ?? totalsData['total_carbs_g'] ?? totalsData['carbs_g'] ?? 0).toDouble();
-    double calcFat = (totalsData['fat_g'] ?? totalsData['total_fat_g'] ?? totalsData['fat'] ?? 0).toDouble();
+    double calcKcal =
+        (totalsData['kcal'] ??
+                totalsData['total_calories_kcal'] ??
+                totalsData['calories'] ??
+                0)
+            .toDouble();
+    double calcProtein =
+        (totalsData['protein_g'] ??
+                totalsData['total_protein_g'] ??
+                totalsData['protein'] ??
+                0)
+            .toDouble();
+    double calcCarbs =
+        (totalsData['carb_g'] ??
+                totalsData['total_carbs_g'] ??
+                totalsData['carbs_g'] ??
+                0)
+            .toDouble();
+    double calcFat =
+        (totalsData['fat_g'] ??
+                totalsData['total_fat_g'] ??
+                totalsData['fat'] ??
+                0)
+            .toDouble();
 
     if (calcKcal == 0 && itemsList.isNotEmpty) {
       for (final item in itemsList) {
@@ -136,7 +170,9 @@ class IndianMealResult {
       }
     }
 
-    final bool isSuccess = (data['success'] == true || itemsList.isNotEmpty) && (calcKcal > 0 || itemsList.isNotEmpty);
+    final bool isSuccess =
+        (data['success'] == true || itemsList.isNotEmpty) &&
+        (calcKcal > 0 || itemsList.isNotEmpty);
 
     return IndianMealResult(
       success: isSuccess,

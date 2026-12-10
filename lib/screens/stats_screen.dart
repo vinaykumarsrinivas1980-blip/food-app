@@ -9,11 +9,7 @@ import '../services/steps_service.dart';
 import 'home_screen.dart';
 
 class StatsScreen extends StatelessWidget {
-  const StatsScreen({
-    super.key,
-    this.authService,
-    this.showBottomNav = true,
-  });
+  const StatsScreen({super.key, this.authService, this.showBottomNav = true});
 
   final AuthService? authService;
   final bool showBottomNav;
@@ -59,8 +55,7 @@ class StatsScreen extends StatelessWidget {
                         ),
                         actions: [
                           TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
                             child: const Text('Close'),
                           ),
                         ],
@@ -113,8 +108,9 @@ class StatsScreen extends StatelessWidget {
               currentIndex: 3,
               onHomeTap: () =>
                   Navigator.of(context).pushReplacementNamed(AppRoutes.home),
-              onFavoritesTap: () =>
-                  Navigator.of(context).pushReplacementNamed(AppRoutes.activity),
+              onFavoritesTap: () => Navigator.of(
+                context,
+              ).pushReplacementNamed(AppRoutes.activity),
               onScanTap: () =>
                   Navigator.of(context).pushReplacementNamed(AppRoutes.foodLog),
               onStatsTap: () {},
@@ -124,17 +120,15 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsBody({
-    required UserProfile? profile,
-    required User? user,
-  }) {
+  Widget _buildStatsBody({required UserProfile? profile, required User? user}) {
     return StreamBuilder<StepsSnapshot>(
       stream: StepsService.instance.stepsStream,
       initialData: StepsService.instance.currentSnapshot,
       builder: (context, stepsSnapshot) {
         final stepsData = stepsSnapshot.data;
-        final stepsToday =
-            stepsData?.status == StepsStatus.live ? stepsData?.stepsToday : null;
+        final stepsToday = stepsData?.status == StepsStatus.live
+            ? stepsData?.stepsToday
+            : null;
         return StreamBuilder<WeeklyStepsSnapshot>(
           stream: StepsService.instance.weeklyStepsStream,
           initialData: StepsService.instance.currentWeeklySnapshot,

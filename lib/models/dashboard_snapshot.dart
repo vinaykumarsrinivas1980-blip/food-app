@@ -122,19 +122,17 @@ class DashboardSnapshot {
 
   static List<DailyStatSnapshot> _buildDailyStats(
     String goalLabel,
-    double currentWeightKg,
-    {
-      int? stepsToday,
-      int stepsGoal = 0,
-      double waterLiters = 0,
-      double waterGoal = 0,
-    }) {
+    double currentWeightKg, {
+    int? stepsToday,
+    int stepsGoal = 0,
+    double waterLiters = 0,
+    double waterGoal = 0,
+  }) {
     final resolvedSteps = stepsToday ?? 0;
     final stepDisplay = _formatSteps(resolvedSteps);
-    final stepProgress =
-        (stepsToday == null || stepsGoal <= 0)
-            ? 0.0
-            : (resolvedSteps / stepsGoal).clamp(0.0, 1.0);
+    final stepProgress = (stepsToday == null || stepsGoal <= 0)
+        ? 0.0
+        : (resolvedSteps / stepsGoal).clamp(0.0, 1.0);
     return [
       const DailyStatSnapshot(
         label: 'Calories consumed',
@@ -173,10 +171,9 @@ class DashboardSnapshot {
     final previous = _normalizeWeekSteps(previousWeekSteps);
     final currentTotal = current.fold<int>(0, (sum, value) => sum + value);
     final previousTotal = previous.fold<int>(0, (sum, value) => sum + value);
-    final completion =
-        stepsGoal <= 0
-            ? 0
-            : ((currentTotal / (stepsGoal * 7)) * 100).clamp(0, 999).round();
+    final completion = stepsGoal <= 0
+        ? 0
+        : ((currentTotal / (stepsGoal * 7)) * 100).clamp(0, 999).round();
 
     return WeeklyGoalSnapshot(
       dateRangeLabel: _formatWeekRange(DateTime.now()),

@@ -84,7 +84,6 @@ extension _FoodServiceHelpers on FoodService {
       queryParameters: <String, String>{'top_k': '3'},
     );
   }
-
 }
 
 String _predictionKey(FoodPrediction prediction) {
@@ -93,10 +92,7 @@ String _predictionKey(FoodPrediction prediction) {
   );
 }
 
-bool _matchesCatalogVariant(
-  FoodItem food,
-  String normalizedCandidate,
-) {
+bool _matchesCatalogVariant(FoodItem food, String normalizedCandidate) {
   final variants = <String>{
     food.name,
     food.id.replaceAll('_', ' '),
@@ -171,7 +167,10 @@ Map<String, dynamic> _decodeGeminiJson(String text) {
       jsonDecode(trimmed) as Map<String, dynamic>,
     );
   } catch (error) {
-    AppLogger.debug('FoodService', 'Attempting bracketed JSON extraction: $error');
+    AppLogger.debug(
+      'FoodService',
+      'Attempting bracketed JSON extraction: $error',
+    );
     final start = trimmed.indexOf('{');
     final end = trimmed.lastIndexOf('}');
     if (start == -1 || end == -1 || end <= start) {
@@ -243,9 +242,7 @@ String _buildGeminiReason({
   if (primary.fallbackCatalogMatch) {
     return 'Gemini matched this photo to the imported broad-food fallback catalog.';
   }
-  final nextBest = alternatives.isEmpty
-      ? null
-      : alternatives.first.displayName;
+  final nextBest = alternatives.isEmpty ? null : alternatives.first.displayName;
   if (nextBest != null) {
     return 'Gemini thinks this is most likely ${primary.displayName}, with $nextBest as another possibility.';
   }
@@ -262,9 +259,7 @@ String _buildFoodVisionReason({
   if (primary.fallbackCatalogMatch) {
     return 'Food Vision AI matched this photo to the imported broad-food fallback catalog.';
   }
-  final nextBest = alternatives.isEmpty
-      ? null
-      : alternatives.first.displayName;
+  final nextBest = alternatives.isEmpty ? null : alternatives.first.displayName;
   if (nextBest != null) {
     return 'Food Vision AI thinks this is most likely ${primary.displayName}, with $nextBest as another possibility.';
   }

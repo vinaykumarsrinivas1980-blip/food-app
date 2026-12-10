@@ -7,8 +7,9 @@ class SecurityUtils {
   /// Overrides the Gemini API key at runtime (useful for tests or bootstrap config).
   static void setRuntimeGeminiApiKey(String? apiKey) {
     final trimmed = apiKey?.trim();
-    _runtimeGeminiApiKeyOverride =
-        (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    _runtimeGeminiApiKeyOverride = (trimmed == null || trimmed.isEmpty)
+        ? null
+        : trimmed;
   }
 
   /// Retrieves the Gemini API key from `--dart-define=GEMINI_API_KEY=...` or runtime override.

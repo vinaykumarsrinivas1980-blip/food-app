@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/hydration_service.dart';
 
 class WaterTrackerCard extends StatelessWidget {
-  const WaterTrackerCard({
-    super.key,
-    this.onTapMore,
-  });
+  const WaterTrackerCard({super.key, this.onTapMore});
 
   final VoidCallback? onTapMore;
 
@@ -47,7 +44,8 @@ class WaterTrackerCard extends StatelessWidget {
                       children: [
                         Text(
                           'Water & Hydration Tracker 💧',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
                                 color: const Color(0xFF111111),
                                 fontWeight: FontWeight.bold,
                               ),
@@ -55,9 +53,8 @@ class WaterTrackerCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           'Stay hydrated throughout the day',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF6F6A64),
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: const Color(0xFF6F6A64)),
                         ),
                       ],
                     ),
@@ -67,7 +64,9 @@ class WaterTrackerCard extends StatelessWidget {
                     flex: 0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFE0F7FA),
                         borderRadius: BorderRadius.circular(20),
@@ -75,8 +74,11 @@ class WaterTrackerCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.water_drop_rounded,
-                              size: 16, color: Color(0xFF00ACC1)),
+                          const Icon(
+                            Icons.water_drop_rounded,
+                            size: 16,
+                            color: Color(0xFF00ACC1),
+                          ),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -119,7 +121,9 @@ class WaterTrackerCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00ACC1).withValues(alpha: 0.3),
+                            color: const Color(
+                              0xFF00ACC1,
+                            ).withValues(alpha: 0.3),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -195,7 +199,10 @@ class WaterTrackerCard extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: onTapMore,
-                      icon: const Icon(Icons.settings_suggest_rounded, size: 22),
+                      icon: const Icon(
+                        Icons.settings_suggest_rounded,
+                        size: 22,
+                      ),
                       color: const Color(0xFF00ACC1),
                       tooltip: 'More settings',
                     ),

@@ -28,8 +28,9 @@ class StepsService {
   static const _lastStepsKey = 'steps_last_value';
   static const _dailyTotalsKey = 'steps_daily_totals';
   static const _calibrationKey = 'steps_calibration_factor';
-  static const MethodChannel _backgroundChannel =
-      MethodChannel('health/background_steps');
+  static const MethodChannel _backgroundChannel = MethodChannel(
+    'health/background_steps',
+  );
 
   final StreamController<StepsSnapshot> _controller =
       StreamController<StepsSnapshot>.broadcast();
@@ -150,8 +151,7 @@ class StepsService {
     }
 
     final hasPermission = await _hasPermission();
-    final permissionOk =
-        hasPermission ? true : await _requestPermission();
+    final permissionOk = hasPermission ? true : await _requestPermission();
     if (!permissionOk) {
       _emitPermissionRequired();
       _isStarted = false;
@@ -289,17 +289,22 @@ class StepsService {
     final currentSteps = event.steps;
 
     // Avoid duplicate processing if background tracking already saved equal or higher step count
-    if (storedLastSteps != null && storedLastSteps >= currentSteps && _lastSteps != null && storedLastSteps > _lastSteps!) {
+    if (storedLastSteps != null &&
+        storedLastSteps >= currentSteps &&
+        _lastSteps != null &&
+        storedLastSteps > _lastSteps!) {
       await _loadStoredState(prefs: prefs, emitLiveSnapshot: true);
       return;
     }
 
     final eventDate = _formatDate(event.timeStamp.toLocal());
-    final previousSteps = storedLastSteps != null && storedLastSteps > (_lastSteps ?? 0)
+    final previousSteps =
+        storedLastSteps != null && storedLastSteps > (_lastSteps ?? 0)
         ? storedLastSteps
         : _lastSteps;
     final dateChanged = _baselineDate != eventDate;
-    final resetDetected = (_baseline != null && currentSteps < _baseline!) ||
+    final resetDetected =
+        (_baseline != null && currentSteps < _baseline!) ||
         (previousSteps != null && currentSteps < previousSteps);
     if (previousSteps != null && currentSteps == previousSteps) {
       return;
@@ -366,13 +371,14 @@ class StepsService {
       _hourlyDate = eventDate;
     }
 
-    final rawDelta =
-        previousSteps != null && event.steps >= previousSteps
-            ? event.steps - previousSteps
-            : 0;
+    final rawDelta = previousSteps != null && event.steps >= previousSteps
+        ? event.steps - previousSteps
+        : 0;
     final calibratedDelta = _applyCalibration(rawDelta);
-    _hourlySteps[time.hour] =
-        (_hourlySteps[time.hour] + calibratedDelta).clamp(0, 999999);
+    _hourlySteps[time.hour] = (_hourlySteps[time.hour] + calibratedDelta).clamp(
+      0,
+      999999,
+    );
 
     final stepsToday = _baseline != null
         ? _applyCalibration((event.steps - _baseline!).clamp(0, 999999))
@@ -380,7 +386,10 @@ class StepsService {
     final currentSum = _hourlySteps.fold<int>(0, (s, v) => s + v);
     if (stepsToday > currentSum) {
       _hourlySteps[time.hour] =
-          (_hourlySteps[time.hour] + (stepsToday - currentSum)).clamp(0, 999999);
+          (_hourlySteps[time.hour] + (stepsToday - currentSum)).clamp(
+            0,
+            999999,
+          );
     }
 
     _hourlyController.add(
@@ -439,5 +448,4 @@ class StepsService {
     await _hourlyController.close();
     await _weeklyController.close();
   }
-
 }

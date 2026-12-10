@@ -32,7 +32,6 @@ part 'home/home_profile_actions.dart';
 part 'home/home_profile_sheet.dart';
 part 'home/home_progress_cards.dart';
 
-
 const List<BoxShadow> _softCardShadow = [
   BoxShadow(color: Color(0x12000000), blurRadius: 22, offset: Offset(0, 10)),
 ];
@@ -84,8 +83,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         actions: [
                           TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
                             child: const Text('Close'),
                           ),
                         ],
@@ -135,7 +133,9 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => CalzAICoachSheet.show(context),
                 backgroundColor: const Color(0xFFFF7A59),
                 elevation: 8,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
                 icon: const SizedBox(
                   width: 28,
                   height: 28,
@@ -158,14 +158,14 @@ class HomeScreen extends StatelessWidget {
               currentIndex: 0,
               onHomeTap: () {},
               onSettingsTap: () => _showSettingsSheet(context),
-              onFavoritesTap: () =>
-                  Navigator.of(context).pushReplacementNamed(AppRoutes.activity),
+              onFavoritesTap: () => Navigator.of(
+                context,
+              ).pushReplacementNamed(AppRoutes.activity),
               onScanTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const FoodScannerScreen()),
               ),
-              onStatsTap: () => Navigator.of(context).pushReplacementNamed(
-                AppRoutes.stats,
-              ),
+              onStatsTap: () =>
+                  Navigator.of(context).pushReplacementNamed(AppRoutes.stats),
             )
           : null,
     );
@@ -177,16 +177,17 @@ Future<void> showUserProfileSheet(
   UserProfile? profile,
 }) async {
   final user = AuthService.currentUserOrNull;
-  final effectiveProfile = profile ??
+  final effectiveProfile =
+      profile ??
       (user != null ? await AuthService().getUserProfile(user.uid) : null);
 
   final name = (effectiveProfile?.name?.trim().isNotEmpty ?? false)
       ? effectiveProfile!.name!
       : (user?.displayName?.trim().isNotEmpty ?? false)
-          ? user!.displayName!
-          : (user?.email != null && user!.email!.contains('@'))
-              ? user.email!.split('@').first
-              : 'User';
+      ? user!.displayName!
+      : (user?.email != null && user!.email!.contains('@'))
+      ? user.email!.split('@').first
+      : 'User';
 
   final email = (effectiveProfile?.email.trim().isNotEmpty ?? false)
       ? effectiveProfile!.email.trim()
@@ -200,16 +201,20 @@ Future<void> showUserProfileSheet(
 
   if (!context.mounted) return;
 
-  _DashboardHeader(dashboard: dashboard, profile: effectiveProfile)
-      ._showProfileSheet(context);
+  _DashboardHeader(
+    dashboard: dashboard,
+    profile: effectiveProfile,
+  )._showProfileSheet(context);
 }
 
 class _HomeProfileAvatar extends StatelessWidget {
   const _HomeProfileAvatar();
 
   String _getInitials(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty);
     final initials = parts.take(2).map((part) => part[0]).join();
     return initials.isEmpty ? 'U' : initials.toUpperCase();
   }
@@ -244,10 +249,10 @@ class _HomeProfileAvatar extends StatelessWidget {
         final name = (profile?.name?.trim().isNotEmpty ?? false)
             ? profile!.name!
             : (user.displayName?.trim().isNotEmpty ?? false)
-                ? user.displayName!
-                : (user.email != null && user.email!.contains('@'))
-                    ? user.email!.split('@').first
-                    : 'User';
+            ? user.displayName!
+            : (user.email != null && user.email!.contains('@'))
+            ? user.email!.split('@').first
+            : 'User';
         final initials = _getInitials(name);
 
         return InkWell(
@@ -271,7 +276,10 @@ class _HomeProfileAvatar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFF4CAF50),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFF9F9F8), width: 2),
+                    border: Border.all(
+                      color: const Color(0xFFF9F9F8),
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -282,4 +290,3 @@ class _HomeProfileAvatar extends StatelessWidget {
     );
   }
 }
-

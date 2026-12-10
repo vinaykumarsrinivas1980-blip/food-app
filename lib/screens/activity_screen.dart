@@ -64,8 +64,7 @@ class ActivityScreen extends StatelessWidget {
                         ),
                         actions: [
                           TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
                             child: const Text('Close'),
                           ),
                         ],
@@ -138,8 +137,9 @@ class ActivityScreen extends StatelessWidget {
       initialData: StepsService.instance.currentSnapshot,
       builder: (context, stepsSnapshot) {
         final stepsData = stepsSnapshot.data;
-        final stepsToday =
-            stepsData?.status == StepsStatus.live ? stepsData?.stepsToday : 0;
+        final stepsToday = stepsData?.status == StepsStatus.live
+            ? stepsData?.stepsToday
+            : 0;
         final dashboard = DashboardSnapshot.fromProfile(
           fallbackName: _displayName(profile, user),
           fallbackEmail: _emailAddress(profile, user),
@@ -213,7 +213,9 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_dateScrollController.hasClients) {
-        _dateScrollController.jumpTo(_dateScrollController.position.maxScrollExtent);
+        _dateScrollController.jumpTo(
+          _dateScrollController.position.maxScrollExtent,
+        );
       }
     });
   }
@@ -246,13 +248,19 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final days30 = List.generate(30, (i) {
-      return DateTime(now.year, now.month, now.day).subtract(Duration(days: 29 - i));
+      return DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(Duration(days: 29 - i));
     });
 
     final safeIndex = _selectedDateIndex.clamp(0, 29);
     final selectedDate = days30[safeIndex];
     final isToday = safeIndex == 29;
-    final dateTitle = isToday ? 'Today' : '${selectedDate.day}/${selectedDate.month}';
+    final dateTitle = isToday
+        ? 'Today'
+        : '${selectedDate.day}/${selectedDate.month}';
 
     final activeHourly = (isToday || _historicalHourlyValues == null)
         ? widget.values
@@ -279,7 +287,8 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
                   children: [
                     Text(
                       '24-Hour Activity ($dateTitle)',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
                             color: const Color(0xFF111111),
                             fontWeight: FontWeight.w600,
                           ),
@@ -288,9 +297,9 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
                     Text(
                       'Total: $totalDaySteps steps (12 AM to 12 AM)',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFF2E7D32),
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: const Color(0xFF2E7D32),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -311,7 +320,9 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
                   final date = days30[index];
                   final isSelected = index == safeIndex;
                   final isCurrentDay = index == 29;
-                  final label = isCurrentDay ? 'Today' : '${date.day}/${date.month}';
+                  final label = isCurrentDay
+                      ? 'Today'
+                      : '${date.day}/${date.month}';
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 6),
@@ -320,17 +331,23 @@ class _HourlyActivityCardState extends State<_HourlyActivityCard> {
                         label,
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           color: isSelected
                               ? Colors.white
-                              : (isCurrentDay ? const Color(0xFFFF6A1B) : const Color(0xFF6F6A64)),
+                              : (isCurrentDay
+                                    ? const Color(0xFFFF6A1B)
+                                    : const Color(0xFF6F6A64)),
                         ),
                       ),
                       selected: isSelected,
                       selectedColor: const Color(0xFFFF6A1B),
                       backgroundColor: const Color(0xFFF4F1EC),
                       side: BorderSide.none,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       onSelected: (_) => _selectDate(index, date),
                     ),
                   );
@@ -377,7 +394,9 @@ class _HourlyBarChart extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List.generate(24, (index) {
-            final value = (index < values.length) ? values[index].toDouble() : 0.0;
+            final value = (index < values.length)
+                ? values[index].toDouble()
+                : 0.0;
             final isCurrentHour = index == currentHour;
             final height = value <= 0
                 ? minHeight
@@ -415,8 +434,8 @@ class _HourlyBarChart extends StatelessWidget {
                         color: isCurrentHour
                             ? const Color(0xFFFF6A1B)
                             : (value > 0
-                                ? const Color(0xFF2F80ED)
-                                : const Color(0xFFE2DDD5)),
+                                  ? const Color(0xFF2F80ED)
+                                  : const Color(0xFFE2DDD5)),
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -425,7 +444,9 @@ class _HourlyBarChart extends StatelessWidget {
                       _formatHourLabel(index),
                       style: TextStyle(
                         fontSize: 9,
-                        fontWeight: isCurrentHour ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isCurrentHour
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: isCurrentHour
                             ? const Color(0xFFFF6A1B)
                             : const Color(0xFF8A8580),

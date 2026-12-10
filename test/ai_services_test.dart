@@ -72,32 +72,43 @@ void main() {
       expect(result.foodName, 'Masala Dosa');
       expect(result.calories, 330);
       expect(result.source, FoodDetectionSource.gemini);
-      expect(result.alternatives.map((a) => a.foodName), contains('Plain Dosa'));
+      expect(
+        result.alternatives.map((a) => a.foodName),
+        contains('Plain Dosa'),
+      );
 
       await tempDir.delete(recursive: true);
     });
   });
 
   group('Offline AI Fallbacks', () {
-    test('RoboflowNutritionService estimates text meals offline safely', () async {
-      final result = await RoboflowNutritionService.instance.analyzeMealText(
-        '<script>2 Rotis & Dal</script>',
-        portionGrams: 300,
-      );
+    test(
+      'RoboflowNutritionService estimates text meals offline safely',
+      () async {
+        final result = await RoboflowNutritionService.instance.analyzeMealText(
+          '<script>2 Rotis & Dal</script>',
+          portionGrams: 300,
+        );
 
-      expect(result.success, isTrue);
-      expect(result.items, hasLength(1));
-      expect(result.items.first.name, 'script2 Rotis & Dal/script');
-      expect(result.totals.totalCaloriesKcal, 450);
-    });
+        expect(result.success, isTrue);
+        expect(result.items, hasLength(1));
+        expect(result.items.first.name, 'script2 Rotis & Dal/script');
+        expect(result.totals.totalCaloriesKcal, 450);
+      },
+    );
 
-    test('CalzAICoachService returns structured offline summary and answer', () async {
-      final coach = CalzAICoachService.instance;
-      final summary = await coach.generateDailyHealthSummary();
-      expect(summary, contains('Daily Health & Energy Summary'));
+    test(
+      'CalzAICoachService returns structured offline summary and answer',
+      () async {
+        final coach = CalzAICoachService.instance;
+        final summary = await coach.generateDailyHealthSummary();
+        expect(summary, contains('Daily Health & Energy Summary'));
 
-      final answer = await coach.answerUserQuestion('What should I eat for dinner?');
-      expect(answer, contains('ARTI Nutrition Recommendation'));
-    });
+        final answer = await coach.answerUserQuestion(
+          'What should I eat for dinner?',
+        );
+        expect(answer, contains('ARTI Nutrition Recommendation'));
+      },
+    );
   });
 }

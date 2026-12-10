@@ -100,27 +100,29 @@ class FoodCatalogService {
     final normalizedQuery = FoodItem.normalizeSearchText(query);
     final normalizedRegion = FoodItem.normalizeSearchText(region ?? '');
 
-    final matches = _catalog.where((food) {
-      if (category != null && food.category != category) {
-        return false;
-      }
-      if (indianOnly && !food.isIndian) {
-        return false;
-      }
-      if (vegetarianOnly && !food.isVegetarian) {
-        return false;
-      }
-      if (veganOnly && !food.isVegan) {
-        return false;
-      }
-      if (normalizedRegion.isNotEmpty) {
-        final itemRegion = FoodItem.normalizeSearchText(food.region ?? '');
-        if (!itemRegion.contains(normalizedRegion)) {
-          return false;
-        }
-      }
-      return food.matchesQuery(normalizedQuery);
-    }).toList(growable: false);
+    final matches = _catalog
+        .where((food) {
+          if (category != null && food.category != category) {
+            return false;
+          }
+          if (indianOnly && !food.isIndian) {
+            return false;
+          }
+          if (vegetarianOnly && !food.isVegetarian) {
+            return false;
+          }
+          if (veganOnly && !food.isVegan) {
+            return false;
+          }
+          if (normalizedRegion.isNotEmpty) {
+            final itemRegion = FoodItem.normalizeSearchText(food.region ?? '');
+            if (!itemRegion.contains(normalizedRegion)) {
+              return false;
+            }
+          }
+          return food.matchesQuery(normalizedQuery);
+        })
+        .toList(growable: false);
 
     matches.sort(
       (left, right) => _compareFoods(

@@ -5,7 +5,6 @@ import '../services/esp32_health_band_service.dart';
 
 part 'health_band_widgets.dart';
 
-
 class HealthBandScreen extends StatefulWidget {
   const HealthBandScreen({super.key});
 
@@ -63,7 +62,10 @@ class _HealthBandScreenState extends State<HealthBandScreen>
         onError: (err) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(err), backgroundColor: Colors.orange.shade800),
+              SnackBar(
+                content: Text(err),
+                backgroundColor: Colors.orange.shade800,
+              ),
             );
           }
         },
@@ -106,7 +108,9 @@ class _HealthBandScreenState extends State<HealthBandScreen>
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: _data.isConnected
-                    ? (_data.isSimulating ? Colors.cyan.shade100 : Colors.teal.shade100)
+                    ? (_data.isSimulating
+                          ? Colors.cyan.shade100
+                          : Colors.teal.shade100)
                     : Colors.red.shade100,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
@@ -121,7 +125,9 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                   CircleAvatar(
                     radius: 4,
                     backgroundColor: _data.isConnected
-                        ? (_data.isSimulating ? Colors.cyan.shade800 : Colors.teal.shade800)
+                        ? (_data.isSimulating
+                              ? Colors.cyan.shade800
+                              : Colors.teal.shade800)
                         : Colors.red.shade800,
                   ),
                   const SizedBox(width: 6),
@@ -133,7 +139,9 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: _data.isConnected
-                          ? (_data.isSimulating ? Colors.cyan.shade900 : Colors.teal.shade900)
+                          ? (_data.isSimulating
+                                ? Colors.cyan.shade900
+                                : Colors.teal.shade900)
                           : Colors.red.shade900,
                     ),
                   ),
@@ -222,7 +230,10 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.teal,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 8,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -249,10 +260,13 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                   child: OutlinedButton.icon(
                     onPressed: _onSimulatorPressed,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor:
-                          _data.isSimulating ? Colors.cyan.shade900 : Colors.black87,
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                      foregroundColor: _data.isSimulating
+                          ? Colors.cyan.shade900
+                          : Colors.black87,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 8,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -263,7 +277,9 @@ class _HealthBandScreenState extends State<HealthBandScreen>
                       ),
                     ),
                     icon: Icon(
-                      _data.isSimulating ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                      _data.isSimulating
+                          ? Icons.stop_rounded
+                          : Icons.play_arrow_rounded,
                       color: _data.isSimulating ? Colors.cyan : Colors.teal,
                       size: 18,
                     ),
@@ -280,5 +296,4 @@ class _HealthBandScreenState extends State<HealthBandScreen>
       ),
     );
   }
-
 }

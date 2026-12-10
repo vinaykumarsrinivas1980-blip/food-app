@@ -88,8 +88,7 @@ class FoodPrediction {
       confidence: confidence ?? this.confidence,
       expert: expert ?? this.expert,
       catalogMatch: catalogMatch ?? this.catalogMatch,
-      fallbackCatalogMatch:
-          fallbackCatalogMatch ?? this.fallbackCatalogMatch,
+      fallbackCatalogMatch: fallbackCatalogMatch ?? this.fallbackCatalogMatch,
       fallbackCalories: fallbackCalories ?? this.fallbackCalories,
       mergeScore: mergeScore ?? this.mergeScore,
       supportingExperts: supportingExperts ?? this.supportingExperts,

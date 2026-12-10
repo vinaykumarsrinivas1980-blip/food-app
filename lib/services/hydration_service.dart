@@ -119,7 +119,11 @@ class HydrationService {
             MapEntry(key.toString(), (value as num?)?.toDouble() ?? 0),
       );
     } catch (error) {
-      AppLogger.warn('HydrationService', 'Failed to decode daily water totals', error: error);
+      AppLogger.warn(
+        'HydrationService',
+        'Failed to decode daily water totals',
+        error: error,
+      );
       return {};
     }
   }

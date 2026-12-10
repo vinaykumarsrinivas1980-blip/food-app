@@ -14,19 +14,25 @@ void main() {
   });
 
   group('HydrationService', () {
-    test('logs water intake, ignores non-positive amounts, and clamps goals', () async {
-      final service = HydrationService.instance;
-      await service.setGoal(2.5);
-      expect(service.currentSnapshot.goalLiters, 2.5);
+    test(
+      'logs water intake, ignores non-positive amounts, and clamps goals',
+      () async {
+        final service = HydrationService.instance;
+        await service.setGoal(2.5);
+        expect(service.currentSnapshot.goalLiters, 2.5);
 
-      await service.setGoal(99.0);
-      expect(service.currentSnapshot.goalLiters, 6.0);
+        await service.setGoal(99.0);
+        expect(service.currentSnapshot.goalLiters, 6.0);
 
-      final before = service.currentSnapshot.todayLiters;
-      await service.addWater(0.5);
-      await service.addWater(-1.0);
-      expect(service.currentSnapshot.todayLiters, closeTo(before + 0.5, 0.0001));
-    });
+        final before = service.currentSnapshot.todayLiters;
+        await service.addWater(0.5);
+        await service.addWater(-1.0);
+        expect(
+          service.currentSnapshot.todayLiters,
+          closeTo(before + 0.5, 0.0001),
+        );
+      },
+    );
   });
 
   group('WeightService', () {

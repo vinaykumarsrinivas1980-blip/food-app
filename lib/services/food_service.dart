@@ -31,27 +31,28 @@ class FoodService {
     String? geminiApiKey,
     String? geminiModel,
     FoodDetector? cloudDetector,
-  })  : _dishCatalogService = dishCatalogService ?? FoodCatalogService(),
-        _foodItemCatalogService =
-            foodItemCatalogService ??
-            FoodCatalogService(catalog: scanFoodItemSeed),
-        _broadCatalogService =
-            broadCatalogService ?? FoodCatalogService(catalog: theseusFoodSeed),
-        _client = client ?? http.Client(),
-        _foodVisionApiBaseUrl =
-            foodVisionApiBaseUrl ?? _defaultFoodVisionApiBaseUrl,
-        _geminiApiKey = (geminiApiKey != null && geminiApiKey.trim().isNotEmpty)
-            ? geminiApiKey.trim()
-            : (_defaultGeminiApiKey.isNotEmpty
-                  ? _defaultGeminiApiKey
-                  : SecurityUtils.geminiApiKey),
-        _geminiModel = geminiModel ?? _defaultGeminiModel,
-        _cloudDetector = cloudDetector ??
-            GeminiFoodDetector(
-              apiKey: geminiApiKey,
-              model: geminiModel,
-              client: client,
-            );
+  }) : _dishCatalogService = dishCatalogService ?? FoodCatalogService(),
+       _foodItemCatalogService =
+           foodItemCatalogService ??
+           FoodCatalogService(catalog: scanFoodItemSeed),
+       _broadCatalogService =
+           broadCatalogService ?? FoodCatalogService(catalog: theseusFoodSeed),
+       _client = client ?? http.Client(),
+       _foodVisionApiBaseUrl =
+           foodVisionApiBaseUrl ?? _defaultFoodVisionApiBaseUrl,
+       _geminiApiKey = (geminiApiKey != null && geminiApiKey.trim().isNotEmpty)
+           ? geminiApiKey.trim()
+           : (_defaultGeminiApiKey.isNotEmpty
+                 ? _defaultGeminiApiKey
+                 : SecurityUtils.geminiApiKey),
+       _geminiModel = geminiModel ?? _defaultGeminiModel,
+       _cloudDetector =
+           cloudDetector ??
+           GeminiFoodDetector(
+             apiKey: geminiApiKey,
+             model: geminiModel,
+             client: client,
+           );
 
   static final FoodService instance = FoodService();
   static const String _defaultFoodVisionApiBaseUrl = String.fromEnvironment(
@@ -76,8 +77,6 @@ class FoodService {
   final String _geminiApiKey;
   final String _geminiModel;
   final FoodDetector _cloudDetector;
-
-
 
   List<FoodItem> searchCatalog(String query) {
     final expandedQueries = expandScanFoodQueries(query);
@@ -133,8 +132,7 @@ class FoodService {
     return maxScore;
   }
 
-  bool get _hasFoodVisionBackend =>
-      _foodVisionApiBaseUrl.trim().isNotEmpty;
+  bool get _hasFoodVisionBackend => _foodVisionApiBaseUrl.trim().isNotEmpty;
 
   bool get _hasGeminiApi => _geminiApiKey.trim().isNotEmpty;
 
@@ -289,10 +287,6 @@ class FoodService {
       'Old local scanner has been removed.',
     );
   }
-
-
-
-
 
   static FoodAnalysisResult selectBestAnalysisResult({
     required FoodAnalysisResult apiResult,

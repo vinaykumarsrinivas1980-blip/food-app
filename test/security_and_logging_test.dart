@@ -72,11 +72,15 @@ void main() {
         contains('timed out'),
       );
       expect(
-        app_errors.ErrorFormatter.toUserMessage(const SocketException('offline')),
+        app_errors.ErrorFormatter.toUserMessage(
+          const SocketException('offline'),
+        ),
         contains('Network unavailable'),
       );
       expect(
-        app_errors.ErrorFormatter.toUserMessage(const FormatException('bad json')),
+        app_errors.ErrorFormatter.toUserMessage(
+          const FormatException('bad json'),
+        ),
         contains('unexpected data format'),
       );
       expect(
