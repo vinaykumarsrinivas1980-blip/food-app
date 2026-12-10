@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enableFlutterSemantics } from '../support/flutter-web.mjs';
+import { typeFlutterField } from '../support/flutter-playwright';
 
 const qaEmail = process.env.TEST_USER_EMAIL ?? '';
 const qaPassword = process.env.TEST_USER_PASSWORD ?? '';
@@ -30,12 +31,10 @@ test.describe('Authenticated & Guest Dashboard Flow', () => {
     await page.getByRole('button', { name: 'Continue' }).click();
 
     const emailField = page.getByLabel('Email or mobile number');
-    await emailField.click();
-    await emailField.pressSequentially(qaEmail);
+    await typeFlutterField(page, emailField, qaEmail);
 
     const passwordField = page.getByLabel('Password');
-    await passwordField.click();
-    await passwordField.pressSequentially(qaPassword);
+    await typeFlutterField(page, passwordField, qaPassword);
 
     await page.getByRole('button', { name: 'Sign in' }).click();
 
@@ -51,8 +50,7 @@ test.describe('Authenticated & Guest Dashboard Flow', () => {
         ['Height (cm)', '175'],
       ]) {
         const field = page.getByLabel(label);
-        await field.click();
-        await field.pressSequentially(value);
+        await typeFlutterField(page, field, value);
       }
       await page.getByRole('button', { name: 'Save profile' }).click();
     }

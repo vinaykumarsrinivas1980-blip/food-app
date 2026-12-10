@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enableFlutterSemantics } from '../support/flutter-web.mjs';
+import { typeFlutterField } from '../support/flutter-playwright';
 
 test.describe('Authentication & Navigation', () => {
   test('renders welcome screen without runtime or font errors', async ({ page }) => {
@@ -78,8 +79,7 @@ test.describe('Authentication & Navigation', () => {
     ).toBeVisible();
 
     const identifierField = page.getByLabel('Email or mobile number');
-    await identifierField.click();
-    await identifierField.pressSequentially('invalid-user');
+    await typeFlutterField(page, identifierField, 'invalid-user');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(
       semantics.getByText('Enter a valid email or 10-digit number.'),
@@ -99,17 +99,15 @@ test.describe('Authentication & Navigation', () => {
     await page.getByText('processing of Personal data').click();
     await expect(page.getByText('Personal Data Processing')).toBeVisible();
     await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByText('Personal Data Processing')).toBeHidden();
 
     // Password validation rules
     const emailField = page.getByLabel('Email');
-    await emailField.click();
-    await emailField.pressSequentially('test@example.com');
+    await typeFlutterField(page, emailField, 'test@example.com');
     const passwordField = page.getByLabel('Password', { exact: true });
-    await passwordField.click();
-    await passwordField.pressSequentially('123');
+    await typeFlutterField(page, passwordField, '123');
     const confirmField = page.getByLabel('Confirm password');
-    await confirmField.click();
-    await confirmField.pressSequentially('456');
+    await typeFlutterField(page, confirmField, '456');
     await page.getByRole('button', { name: 'Sign up' }).click();
 
     const semantics = page.locator('flt-semantics-host');
@@ -117,12 +115,8 @@ test.describe('Authentication & Navigation', () => {
     await expect(semantics.getByText('Passwords do not match.')).toBeVisible();
 
     // Unchecked privacy box blocks signup
-    await passwordField.click();
-    await passwordField.press('Control+A');
-    await passwordField.pressSequentially('secret123');
-    await confirmField.click();
-    await confirmField.press('Control+A');
-    await confirmField.pressSequentially('secret123');
+    await typeFlutterField(page, passwordField, 'secret123');
+    await typeFlutterField(page, confirmField, 'secret123');
     const privacyCheckbox = page.getByRole('checkbox');
     await privacyCheckbox.click();
     await expect(privacyCheckbox).not.toBeChecked();
