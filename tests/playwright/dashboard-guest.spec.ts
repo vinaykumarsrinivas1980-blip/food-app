@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enableFlutterSemantics } from '../support/flutter-web.mjs';
+import { typeFlutterField } from '../support/flutter-playwright';
 
 test.describe('Guest Preview & Post-Login Dashboard', () => {
   test.beforeEach(async ({ page }) => {
@@ -55,12 +56,10 @@ test.describe('Guest Preview & Post-Login Dashboard', () => {
     await expect(page.getByText('Or Add Meal in Text Format')).toBeVisible();
 
     const foodField = page.getByLabel('What did you eat?');
-    await foodField.click();
-    await foodField.pressSequentially('2 Rotis and Paneer');
+    await typeFlutterField(page, foodField, '2 Rotis and Paneer');
 
     const gramsField = page.getByLabel('Weight in Grams');
-    await gramsField.click();
-    await gramsField.pressSequentially('250');
+    await typeFlutterField(page, gramsField, '250');
 
     await page.getByRole('button', { name: 'Calculate' }).click();
 
