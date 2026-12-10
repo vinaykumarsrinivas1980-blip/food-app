@@ -1,0 +1,21 @@
+{
+  "name": "ARTI Health Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers-extra/features/flutter:2": {
+      "version": "stable"
+    }
+  },
+  "forwardPorts": [3000, 4173, 8080],
+  "postCreateCommand": "flutter pub get && npm ci && cd backend_node && npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Dart-Code.flutter",
+        "Dart-Code.dart-code",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

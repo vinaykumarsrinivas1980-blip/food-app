@@ -82,9 +82,13 @@ void main() {
           );
         });
 
+        const mockEndpointToken = String.fromEnvironment(
+          'MOCK_HTTP_TOKEN',
+          defaultValue: 'mock-placeholder',
+        );
         final service = FoodService(
           client: mockClient,
-          geminiApiKey: 'test-key',
+          geminiApiKey: mockEndpointToken,
         );
 
         final detected = await service.detectFood(imageFile.path);

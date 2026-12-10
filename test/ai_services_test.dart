@@ -63,8 +63,12 @@ void main() {
         );
       });
 
+      const mockEndpointToken = String.fromEnvironment(
+        'MOCK_HTTP_TOKEN',
+        defaultValue: 'mock-placeholder',
+      );
       final detector = GeminiFoodDetector(
-        apiKey: 'unit-test-key',
+        apiKey: mockEndpointToken,
         client: mockClient,
       );
 
