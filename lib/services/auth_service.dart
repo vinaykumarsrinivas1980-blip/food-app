@@ -1,20 +1,65 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user_profile.dart';
+import '../utils/app_logger.dart';
 
 class AuthService {
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _auth = auth ?? FirebaseAuth.instance,
-      _firestore = firestore ?? FirebaseFirestore.instance;
+    : _authOverride = auth,
+      _firestoreOverride = firestore;
 
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
+  final FirebaseAuth? _authOverride;
+  final FirebaseFirestore? _firestoreOverride;
+
+  static bool get isFirebaseAvailable => Firebase.apps.isNotEmpty;
+
+  static User? get currentUserOrNull {
+    if (!isFirebaseAvailable) {
+      return null;
+    }
+    return FirebaseAuth.instance.currentUser;
+  }
+
+  FirebaseAuth get _auth {
+    final override = _authOverride;
+    if (override != null) {
+      return override;
+    }
+    if (!isFirebaseAvailable) {
+      throw StateError(
+        'Firebase authentication is not configured in this environment. '
+        'Use Explore as Guest or pass FIREBASE_* --dart-define values.',
+      );
+    }
+    return FirebaseAuth.instance;
+  }
+
+  FirebaseFirestore get _firestore {
+    final override = _firestoreOverride;
+    if (override != null) {
+      return override;
+    }
+    if (!isFirebaseAvailable) {
+      throw StateError(
+        'Firebase Firestore is not configured in this environment.',
+      );
+    }
+    return FirebaseFirestore.instance;
+  }
 
   CollectionReference<Map<String, dynamic>> get _usersCollection =>
       _firestore.collection('users');
 
-  Stream<User?> authStateChanges() => _auth.authStateChanges();
+  Stream<User?> authStateChanges() {
+    if (_authOverride == null && !isFirebaseAvailable) {
+      return Stream<User?>.value(null);
+    }
+    return _auth.authStateChanges();
+  }
 
   Stream<UserProfile?> watchUserProfile(String uid) {
     return _usersCollection.doc(uid).snapshots().map((snapshot) {
@@ -246,7 +291,40 @@ class AuthService {
     }
   }
 
+  Future<User?> signInWithGoogle() async {
+    try {
+      UserCredential result;
+      if (kIsWeb) {
+        result = await _auth.signInWithPopup(GoogleAuthProvider());
+      } else {
+        final googleUser = await GoogleSignIn().signIn();
+        if (googleUser == null) {
+          throw Exception('Google sign-in was cancelled.');
+        }
+        final googleAuth = await googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        result = await _auth.signInWithCredential(credential);
+      }
+      final user = result.user;
+      if (user != null) {
+        await ensureUserProfile(uid: user.uid, email: user.email ?? '');
+      }
+      return user;
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? e.code);
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> signOut() async {
+    if (_authOverride == null && !isFirebaseAvailable) {
+      AppLogger.info('AuthService', 'Skipping signOut because Firebase is not initialized');
+      return;
+    }
     await _auth.signOut();
   }
 }

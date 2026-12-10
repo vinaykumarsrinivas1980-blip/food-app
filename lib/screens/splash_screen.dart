@@ -12,6 +12,9 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!AuthService.isFirebaseAvailable) {
+      return const WelcomeScreen();
+    }
     return StreamBuilder<User?>(
       stream: AuthService().authStateChanges(),
       builder: (context, snapshot) {

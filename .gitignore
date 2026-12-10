@@ -43,6 +43,28 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+node_modules/
+.e2e/results/
+.e2e/cache/
+.e2e/sessions/
+.e2e/report.json
+.e2e/ai-trace.json
+.e2e/timings.json
+.e2e/junit.xml
+.e2e/summary.md
+.e2e/logs/
+.e2e/videos/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 
-# Backend uploads
-backend_node/uploads/
+# Environment and secret files
+.env
+.env.*
+!.env.example
+backend_node/.env
+backend_node/.env.*
+!backend_node/.env.example
+backend_node/uploads/*
+!backend_node/uploads/.gitkeep

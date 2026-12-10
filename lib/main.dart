@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
 import 'firebase_options.dart';
+import 'utils/app_logger.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
@@ -14,7 +15,26 @@ import 'screens/health_band_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (DefaultFirebaseOptions.isConfigured) {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      AppLogger.info('Main', 'Firebase initialized successfully');
+    } catch (error, stackTrace) {
+      AppLogger.warn(
+        'Main',
+        'Firebase initialization failed; continuing in guest/offline mode',
+        error: error,
+      );
+      AppLogger.debug('Main', 'Firebase init trace: $stackTrace');
+    }
+  } else {
+    AppLogger.info(
+      'Main',
+      'Firebase config omitted; starting in guest/local mode',
+    );
+  }
 
   runApp(const MyApp());
 }
@@ -27,7 +47,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Health Tracker',
+      title: 'ARTI Health',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
