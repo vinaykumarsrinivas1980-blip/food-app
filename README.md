@@ -1,98 +1,155 @@
-# 🥗 Indian Meal Nutrition AI & Health Tracker
+# ARTI Health & ESP32 Smart Dev Board
 
-An AI-powered Flutter Health & Nutrition Tracking Application designed to scan Indian meals, estimate calories and macronutrients (Carbs, Protein, Fat), track water intake, activity/steps, and manage weight progress goals.
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Node.js](https://img.shields.io/badge/Backend-Express%20%2B%20Node%2022-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Hardware](https://img.shields.io/badge/Hardware-ESP32%20DevBoard%20%2B%20MAX30102%20%2B%20MPU6050-00979D?logo=espressif&logoColor=white)](https://www.espressif.com/)
+
+An AI-powered Health & Nutrition Tracking platform built with Flutter, a Node.js/Express nutrition proxy backend, and real-time **ESP32 BLE telemetry** (**MAX30102 + MPU6050**). Includes guest-mode exploration, **AI Meal Vision & Text Portion Scanner**, **30-Day Activity & Nutrition Logs**, and **Hydration Analytics**.
 
 ---
 
-## 🚀 How to Run the Project
+## Key Features
 
-### Option 1: One-Click Quick Launch (Automated Script)
+| Feature | Description |
+| :--- | :--- |
+| **AI Meal Vision & Text Scanner** | Snap photos of meals or enter dish descriptions + portion weights (grams) to estimate calories and macros (Protein, Carbs, Fat) with Roboflow + Gemini fallback and offline food-catalog matching. |
+| **ESP32 Dev Board BLE Sync** | Real-time BLE telemetry with **MAX30102** (BPM/SpO2) and **MPU6050** (step counter), plus a built-in Demo Simulator mode. |
+| **30-Day Historical Calendar** | Interactive date history retaining activity, steps, workouts, weight, and meal logs with local persistence (`SharedPreferences`) and optional Firebase sync. |
+| **Hydration & Macro Analytics** | Quick-add water intake (`+200ml`, `+500ml`, `+1L`), macro breakdowns, and gamified XP/badge progress. |
+| **Structured Logging & Safe Defaults** | JSON-structured client (`AppLogger`) and backend logging, secret redaction, input sanitization, and graceful guest/offline startup when API keys are omitted. |
 
-Run the included automated launch script from PowerShell or CMD:
+---
 
-```powershell
-.\run.ps1
+## System Architecture
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant App as Flutter App (Web / Mobile)
+    participant API as Express Proxy (backend_node)
+    participant AI as Roboflow / Gemini Vision
+    participant Band as ESP32 BLE (MAX30102 + MPU6050)
+    participant Store as Local Storage / Optional Firebase
+
+    User->>App: Scan Meal Photo or Enter Text + Grams
+    alt Meal Image via Backend Proxy
+        App->>API: POST /analyze-meal (multipart image)
+        API->>AI: Invoke Roboflow workflow (fallback: Gemini Vision)
+        AI-->>API: Structured meal JSON
+        API-->>App: Calories, macros & detected items
+    else Offline / Text Portion Entry
+        App->>App: Match local food catalog & portion formula
+    end
+    App->>Store: Persist compressed thumbnail & macro log
+
+    loop Continuous BLE Telemetry
+        Band->>App: Broadcast HR, SpO2 & Steps
+        App->>Store: Update activity & daily step totals
+    end
 ```
-*(or double-click [`run.bat`](file:///c:/Users/vinay/health2/health/run.bat) in File Explorer)*
-
-This script automatically:
-1. Starts the Node.js backend server on port `3000`.
-2. Waits 3 seconds for server initialization.
-3. Launches the Flutter app in **Microsoft Edge**.
 
 ---
 
-### Option 2: Manual Step-by-Step Launch
+## Environment Variables
 
-#### Step 1: Start the Node.js Backend Server
-In your terminal, navigate to the `backend_node` folder:
+Secrets are never committed to source control. Copy the example files and inject credentials at runtime or via `--dart-define`:
 
-```powershell
+### Flutter Client (`.env.example`)
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Optional | Enables direct Gemini meal vision & AI coach queries (`--dart-define=GEMINI_API_KEY=...`). Falls back cleanly when omitted. |
+| `FOOD_VISION_API_BASE_URL` | Optional | Base URL for food vision backend (default `""`; Docker web uses `/api`). |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_*_API_KEY`, `FIREBASE_*_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID` | Optional | Enables Firebase Auth & Firestore profile sync via `--dart-define`. When omitted, the app runs in Guest/Local mode. |
+
+### Node.js Backend (`backend_node/.env.example`)
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `ROBOFLOW_API_KEY` | Required for `/analyze-meal` | Roboflow API key for the Indian meal nutrition workflow. |
+| `GEMINI_API_KEY` | Optional | Direct Gemini Vision fallback key when Roboflow returns an error. |
+| `ROBOFLOW_WORKSPACE` | Optional | Roboflow workspace slug (defaults to `vinays-workspace-qo2yi`). |
+| `ROBOFLOW_WORKFLOW_ID` | Optional | Roboflow workflow ID. |
+| `PORT` | Optional | Express server listening port (default `3000`). |
+
+---
+
+## Getting Started (Fresh Clone)
+
+### Option 1: Docker Compose (Recommended)
+
+Bring up both the Node.js backend (`:3000`) and the Flutter Web frontend (`:8080`, proxying `/api/` to the backend) with one command:
+
+```bash
+cp backend_node/.env.example backend_node/.env
+# Optionally set ROBOFLOW_API_KEY / GEMINI_API_KEY in your shell or .env
+docker compose up --build
+```
+
+- Web UI: `http://localhost:8080`
+- Backend Health & Metrics: `http://localhost:3000/health` and `http://localhost:3000/metrics`
+
+### Option 2: Local Development
+
+#### Prerequisites
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (`^3.11.3` Dart SDK)
+- [Node.js](https://nodejs.org/) (v20+ / v22+)
+
+#### 1. Start the Node.js Backend
+```bash
 cd backend_node
-npm install   # (Run once on initial setup)
-node server.js
+cp .env.example .env
+# Edit backend_node/.env with your ROBOFLOW_API_KEY (and optional GEMINI_API_KEY)
+npm ci
+npm start
 ```
-The backend server will run at `http://localhost:3000`.
 
-#### Step 2: Launch the Flutter Application
-Open a second terminal window in the project root directory (`c:\Users\vinay\health2\health`) and choose your target platform:
-
-* **Web Server (Recommended - Open in any browser):**
-  ```powershell
-  flutter run -d web-server --web-port 8080
-  ```
-  *(Then open [http://localhost:8080](http://localhost:8080) in Edge, Chrome, or Firefox)*
-
-* **Web (Chrome Browser):**
-  ```powershell
-  flutter run -d chrome
-  ```
-
-* **Web (Edge Browser):**
-  ```powershell
-  flutter run -d edge
-  ```
-
-* **Windows Desktop App:**
-  ```powershell
-  flutter run -d windows
-  ```
-
-* **Physical Android Device (USB Connected):**
-  ```powershell
-  # 1. Forward port 3000 from your phone to your PC's backend server:
-  & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:3000 tcp:3000
-
-  # 2. Run on connected Android device:
-  flutter run
-  ```
-
----
-
-## 📱 App Architecture & Sections
-
-The application features 5 segregated navigation sections:
-
-1. 🏠 **Home:** Daily calorie counter, macro progress (Carbs, Protein, Fat), Calz Mascot, and weekday calendar.
-2. 🏃 **Activity:** Daily movement & steps bar graph (`WeeklyStepsGraphCard`), hourly activity, and workout summary.
-3. ✨ **Calz Coach (AI Scanner):** AI Meal Scanner page using computer vision for food recognition and nutrition extraction.
-4. ⚖️ **Weight Progress:** Weight trend line chart, date-range goal tracking, and log entries.
-5. 💧 **Wellness & Water:** Water & Hydration Tracker with quick-add buttons (`+200ml`, `+500ml`, `+1.0L`) and nutrition analytics breakdown chart.
-
----
-
-## 🛠️ Helpful Flutter Commands
-
-```powershell
-# Analyze code for errors or warnings
-flutter analyze
-
-# Refresh project packages
+#### 2. Run the Flutter App
+```bash
 flutter pub get
 
-# Check connected devices
-flutter devices
+# Guest/local mode (no keys required):
+flutter run -d chrome
 
-# Clean project cache
-flutter clean
+# With optional compile-time keys:
+flutter run -d chrome --dart-define=GEMINI_API_KEY=your_key
 ```
+
+---
+
+## Testing & Verification
+
+Run all automated checks locally before opening a pull request:
+
+```bash
+# 1. Dart static analysis
+flutter analyze --no-fatal-infos
+
+# 2. Flutter unit & widget tests
+flutter test
+
+# 3. Node.js backend unit & API tests
+cd backend_node && npm test
+
+# 4. Full browser E2E & Playwright suite (requires built web bundle + Chromium)
+flutter build web
+npm ci
+npm run test:all
+```
+
+---
+
+## Hardware Setup: ESP32 Dev Board Wiring
+
+- **ESP32 Dev Board** (ESP32-WROOM-32 DevKit V1)
+- **MAX30102** (`0x57`) and **MPU6050** (`0x68`) sharing I2C **SDA = GPIO 21**, **SCL = GPIO 22**, **3.3V**, and **GND**.
+- Firmware source: [`esp32_firmware/esp32_health_tracker.ino`](esp32_firmware/esp32_health_tracker.ino).
+
+---
+
+## Contributing & Changelog
+
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for development workflow, test expectations, and PR guidelines.
+- See [CHANGELOG.md](CHANGELOG.md) for release history and notable changes.

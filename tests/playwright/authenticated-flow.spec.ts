@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test';
+import { enableFlutterSemantics } from '../support/flutter-web.mjs';
+
+const qaEmail = process.env.TEST_USER_EMAIL ?? '';
+const qaPassword = process.env.TEST_USER_PASSWORD ?? '';
+
+test.describe('Authenticated Firebase QA Flow', () => {
+  test('signs in with QA credentials and verifies authenticated dashboard tabs', async ({
+    page,
+  }) => {
+    test.skip(
+      !qaEmail || !qaPassword,
+      'Set TEST_USER_EMAIL and TEST_USER_PASSWORD to run authenticated QA tests.',
+    );
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await enableFlutterSemantics(page);
+
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    const emailField = page.getByLabel('Email or mobile number');
+    await emailField.click();
+    await emailField.pressSequentially(qaEmail);
+
+    const passwordField = page.getByLabel('Password');
+    await passwordField.click();
+    await passwordField.pressSequentially(qaPassword);
+
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    const bandButton = page.getByRole('button', { name: 'Open Band Control Center' });
+    const profileHeading = page.getByRole('heading', { name: 'Set up your profile' });
+    await expect(bandButton.or(profileHeading)).toBeVisible({ timeout: 20_000 });
+
+    if (await profileHeading.isVisible()) {
+      for (const [label, value] of [
+        ['Full name', 'QA Tester'],
+        ['Age', '26'],
+        ['Weight (kg)', '70'],
+        ['Height (cm)', '175'],
+      ]) {
+        const field = page.getByLabel(label);
+        await field.click();
+        await field.pressSequentially(value);
+      }
+      await page.getByRole('button', { name: 'Save profile' }).click();
+    }
+
+    await expect(bandButton).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole('button', { name: 'Activity' }).click();
+    await expect(page.getByRole('heading', { name: 'Activity & Workout' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Weight' }).click();
+    await expect(page.getByRole('heading', { name: 'Stats & Progress' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Calz Coach' }).click();
+    await expect(page.getByRole('heading', { name: 'AI Meal Nutrition Scanner' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Wellness' }).click();
+    await expect(page.getByRole('heading', { name: 'Wellness & Hydration' })).toBeVisible();
+  });
+});

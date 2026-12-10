@@ -1,0 +1,40 @@
+services:
+  backend:
+    build:
+      context: ./backend_node
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      ROBOFLOW_API_KEY: "${ROBOFLOW_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      ROBOFLOW_WORKSPACE: "${ROBOFLOW_WORKSPACE:-vinays-workspace-qo2yi}"
+      ROBOFLOW_WORKFLOW_ID: "${ROBOFLOW_WORKFLOW_ID:-indian-meal-nutrition-json-analyzer-1785338666664}"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+        FOOD_VISION_API_BASE_URL: "${FOOD_VISION_API_BASE_URL:-/api}"
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

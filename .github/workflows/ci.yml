@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend_node/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend_node
+        run: npm ci
+
+      - name: Run backend unit and API tests
+        working-directory: backend_node
+        run: npm test
+
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter unit and widget tests
+        run: flutter test
+
+      - name: Build Flutter Web bundle
+        run: flutter build web
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-web-build
+          path: build/web
+          retention-days: 3
+
+  e2e-and-playwright:
+    needs: [flutter, backend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-web-build
+          path: build/web
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root test dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: backend_node
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium for Playwright and e2e
+        run: |
+          npx playwright install chromium --with-deps
+          npx e2e-web install chromium --with-deps
+
+      - name: Run Playwright and e2e suites
+        run: npm run test:all
+        env:
+          CI: true
+          PLAYWRIGHT_HTML_OPEN: never
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          E2E_USER_QA_USERNAME: ${{ secrets.E2E_USER_QA_USERNAME }}
+          E2E_USER_QA_PASSWORD: ${{ secrets.E2E_USER_QA_PASSWORD }}
+
+      - name: Upload test reports and artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-test-reports
+          path: |
+            playwright-report
+            .e2e/report.json
+            .e2e/results
+          if-no-files-found: warn
+          retention-days: 7
