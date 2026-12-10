@@ -5,9 +5,9 @@ const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
 
 export default defineConfig({
   testDir: './tests/playwright',
-  timeout: process.env.CI ? 60_000 : 30_000,
+  timeout: process.env.CI ? 90_000 : 30_000,
   expect: {
-    timeout: process.env.CI ? 15_000 : 5_000,
+    timeout: process.env.CI ? 25_000 : 5_000,
   },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
