@@ -13,6 +13,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  lint-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root tooling
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: backend_node
+        run: npm ci
+
+      - name: Lint JavaScript & TypeScript
+        run: npm run lint
+
+      - name: Typecheck TypeScript tests
+        run: npm run typecheck
+
+      - name: Audit root dependencies
+        run: npm run audit:deps
+
+      - name: Audit backend dependencies
+        working-directory: backend_node
+        run: npm run audit:deps
+
   backend:
     runs-on: ubuntu-latest
     steps:
@@ -45,11 +75,14 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Verify Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
       - name: Analyze Dart code
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
 
       - name: Run Flutter unit and widget tests
-        run: flutter test
+        run: flutter test --coverage
 
       - name: Build Flutter Web bundle
         run: flutter build web
@@ -62,7 +95,7 @@ jobs:
           retention-days: 3
 
   e2e-and-playwright:
-    needs: [flutter, backend]
+    needs: [lint-and-security, flutter, backend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
