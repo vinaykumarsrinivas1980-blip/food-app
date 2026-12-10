@@ -31,7 +31,7 @@ RUN flutter build web --release --no-web-resources-cdn \
   --dart-define=FIREBASE_WEB_APP_ID=${FIREBASE_WEB_APP_ID} \
   --dart-define=FIREBASE_WEB_MEASUREMENT_ID=${FIREBASE_WEB_MEASUREMENT_ID}
 
-FROM nginx:1.27-alpine
+FROM nginx:1.29-alpine
 
 COPY --from=build /app/build/web /usr/share/nginx/html
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
