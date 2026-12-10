@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadLocalEnv } from './tests/support/load-env.mjs';
+
+loadLocalEnv();
 
 const appUrl = process.env.APP_URL ?? 'http://127.0.0.1:4173';
 const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:3000';
