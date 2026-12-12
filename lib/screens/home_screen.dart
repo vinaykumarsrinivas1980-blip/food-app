@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -20,6 +21,7 @@ import '../widgets/calz_mascot_widget.dart';
 import '../widgets/weekly_steps_graph_card.dart';
 import '../widgets/health_band_card.dart';
 import '../widgets/calz_ai_coach_sheet.dart';
+import '../widgets/dashboard_settings_sheet.dart';
 import '../widgets/gamified_badges_card.dart';
 import 'food_scanner_screen.dart';
 
@@ -44,70 +46,6 @@ class HomeScreen extends StatelessWidget {
 
   AuthService get _authService => authService ?? AuthService();
 
-  Future<void> _signOut(BuildContext context) async {
-    await _authService.signOut();
-    if (!context.mounted) {
-      return;
-    }
-
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.splash, (route) => false);
-  }
-
-  void _showSettingsSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline_rounded),
-                  title: const Text('About'),
-                  subtitle: const Text('Health Tracker app information'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    showDialog<void>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('About Health Tracker'),
-                        content: const Text(
-                          'Health Tracker helps you stay on top of your goals, '
-                          'daily activity, and progress.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(dialogContext).pop(),
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.logout_rounded),
-                  title: const Text('Logout'),
-                  subtitle: const Text('Sign out of this account'),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    _signOut(context);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   static Future<void> showHydrationSheet(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -123,7 +61,8 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F8),
       body: CalzHomeScreenView(
-        onSettingsTap: () => _showSettingsSheet(context),
+        onSettingsTap: () =>
+            showDashboardSettingsSheet(context, authService: _authService),
       ),
       floatingActionButton: showBottomNav
           ? Container(
@@ -157,7 +96,10 @@ class HomeScreen extends StatelessWidget {
           ? DashboardNavigationBar(
               currentIndex: 0,
               onHomeTap: () {},
-              onSettingsTap: () => _showSettingsSheet(context),
+              onSettingsTap: () => showDashboardSettingsSheet(
+                context,
+                authService: _authService,
+              ),
               onFavoritesTap: () => Navigator.of(
                 context,
               ).pushReplacementNamed(AppRoutes.activity),
