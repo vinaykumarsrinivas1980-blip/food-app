@@ -63,6 +63,8 @@ Secrets are never committed to source control. Copy the example files and inject
 | `GEMINI_API_KEY` | Optional | Enables direct Gemini meal vision & AI coach queries (`--dart-define=GEMINI_API_KEY=...`). Falls back cleanly when omitted. |
 | `FOOD_VISION_API_BASE_URL` | Optional | Base URL for food vision backend (default `""`; Docker web uses `/api`). |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_*_API_KEY`, `FIREBASE_*_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID` | Optional | Enables Firebase Auth & Firestore profile sync via `--dart-define`. When omitted, the app runs in Guest/Local mode. |
+| `FLUTTER_ROOT`, `PUB_CACHE`, `LOCALAPPDATA` | Optional | Host SDK/cache path overrides for `tests/support/sync-web-fonts.mjs` (auto-detected when omitted). |
+| `MIN_DART_COVERAGE` | Optional | Minimum Dart line coverage percentage enforced by `npm run coverage:check` (default `56`). |
 
 ### Node.js Backend (`backend_node/.env.example`)
 
@@ -119,16 +121,28 @@ flutter run -d chrome --dart-define=GEMINI_API_KEY=your_key
 
 ---
 
+## Backend REST API (`backend_node`)
+
+| Method & Path | Description | Responses |
+| :--- | :--- | :--- |
+| `GET /` & `GET /health` | Service status, active Roboflow workspace/workflow, uptime, and configured provider flags (`roboflow`, `geminiFallback`). | `200 OK` |
+| `GET /metrics` | Request, meal-analysis, fallback, and unhandled error counters plus uptime. | `200 OK` |
+| `POST /analyze-meal` | Multipart image upload (`image` field, max 10 MB; JPEG/PNG/WebP/HEIC) analyzed via Roboflow with Direct Gemini Vision fallback. | `200 OK` (nutrition JSON or `is_food: false`), `400 Bad Request` (missing image / invalid MIME / malformed JSON), `413 Payload Too Large`, `500` / `502` |
+
+---
+
 ## Testing & Verification
 
 Run all automated checks locally before opening a pull request:
 
 ```bash
-# 1. Dart static analysis
-flutter analyze --no-fatal-infos
+# 1. Dart static analysis & formatting
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
 
-# 2. Flutter unit & widget tests
-flutter test
+# 2. Flutter unit & widget tests with coverage gate
+flutter test --coverage
+npm run coverage:check
 
 # 3. Node.js backend unit & API tests
 cd backend_node && npm test

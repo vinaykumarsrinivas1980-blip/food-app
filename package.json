@@ -19,6 +19,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "coverage:check": "node tests/support/check-coverage.mjs --min 56",
     "test:e2e": "e2e run",
     "test:e2e:headed": "e2e run --headed",
     "test:pw": "playwright test",

@@ -12,6 +12,17 @@ const hasQaCreds =
   Boolean(qaPassword) &&
   !qaUsername.includes('example.test');
 
+async function verifyDashboardTabs(screen) {
+  await screen.getByRole('button', 'Activity').tap();
+  await expect(screen.getByRole('heading', 'Activity & Workout')).toBeVisible();
+  await screen.getByRole('button', 'Weight').tap();
+  await expect(screen.getByRole('heading', 'Stats & Progress')).toBeVisible();
+  await screen.getByRole('button', 'Calz Coach').tap();
+  await expect(screen.getByRole('heading', 'AI Meal Nutrition Scanner')).toBeVisible();
+  await screen.getByRole('button', 'Wellness').tap();
+  await expect(screen.getByRole('heading', 'Wellness & Hydration')).toBeVisible();
+}
+
 describe('authenticated and guest dashboard flow', { tags: ['auth', 'qa'] }, () => {
   test('loads DashboardShell via QA credentials or guest exploration', async ({
     app,
@@ -26,10 +37,7 @@ describe('authenticated and guest dashboard flow', { tags: ['auth', 'qa'] }, () 
       await screen.getByRole('button', 'Explore as Guest').tap();
       const bandButton = screen.getByRole('button', 'Open Band Control Center');
       await expect(bandButton).toBeVisible({ timeout: 20_000 });
-      await screen.getByRole('button', 'Activity').tap();
-      await expect(screen.getByRole('heading', 'Activity & Workout')).toBeVisible();
-      await screen.getByRole('button', 'Weight').tap();
-      await expect(screen.getByRole('heading', 'Stats & Progress')).toBeVisible();
+      await verifyDashboardTabs(screen);
       return;
     }
 
@@ -52,10 +60,7 @@ describe('authenticated and guest dashboard flow', { tags: ['auth', 'qa'] }, () 
       await enableFlutterSemantics(browser);
       await screen.getByRole('button', 'Explore as Guest').tap();
       await expect(bandButton).toBeVisible({ timeout: 20_000 });
-      await screen.getByRole('button', 'Activity').tap();
-      await expect(screen.getByRole('heading', 'Activity & Workout')).toBeVisible();
-      await screen.getByRole('button', 'Weight').tap();
-      await expect(screen.getByRole('heading', 'Stats & Progress')).toBeVisible();
+      await verifyDashboardTabs(screen);
       return;
     }
 
@@ -72,9 +77,6 @@ describe('authenticated and guest dashboard flow', { tags: ['auth', 'qa'] }, () 
     }
 
     await expect(bandButton).toBeVisible({ timeout: 20_000 });
-    await screen.getByRole('button', 'Activity').tap();
-    await expect(screen.getByRole('heading', 'Activity & Workout')).toBeVisible();
-    await screen.getByRole('button', 'Weight').tap();
-    await expect(screen.getByRole('heading', 'Stats & Progress')).toBeVisible();
+    await verifyDashboardTabs(screen);
   });
 });

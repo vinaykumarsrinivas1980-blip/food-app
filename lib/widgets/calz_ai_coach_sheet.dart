@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../services/calz_ai_coach_service.dart';
 import 'calz_mascot_widget.dart';
@@ -183,26 +184,26 @@ class _CalzAICoachSheetState extends State<CalzAICoachSheet> {
             child: Row(
               children: [
                 _buildPromptChip(
-                  '🍽️ What to eat for dinner?',
+                  'ðŸ½ï¸ What to eat for dinner?',
                   () => _handleSendMessage(
                     'What should I eat for dinner tonight?',
                   ),
                 ),
                 const SizedBox(width: 8),
                 _buildPromptChip(
-                  '🏃 Am I on track with steps?',
+                  'ðŸƒ Am I on track with steps?',
                   () => _handleSendMessage(
                     'Am I on track for my step goal today?',
                   ),
                 ),
                 const SizedBox(width: 8),
                 _buildPromptChip(
-                  '💧 Hydration status',
+                  'ðŸ’§ Hydration status',
                   () => _handleSendMessage('How is my hydration today?'),
                 ),
                 const SizedBox(width: 8),
                 _buildPromptChip(
-                  '⌚ Check ESP32 Vitals',
+                  'âŒš Check ESP32 Vitals',
                   () => _handleSendMessage(
                     'Summarize my ESP32 heart rate and health readings.',
                   ),

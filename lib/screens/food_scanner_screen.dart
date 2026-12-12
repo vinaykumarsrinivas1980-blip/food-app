@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../widgets/roboflow_meal_analyzer_widget.dart';
 

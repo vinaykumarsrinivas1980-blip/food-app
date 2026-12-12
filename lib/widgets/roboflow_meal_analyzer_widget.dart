@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/indian_meal_result.dart';
@@ -158,7 +159,7 @@ class _RoboflowMealAnalyzerWidgetState
     final itemsSummaryStr = _nutritionResult!.items
         .map(
           (i) =>
-              '• ${i.name} (${i.portionGrams.toInt()}g, ${i.caloriesKcal.toInt()} kcal)',
+              'â€¢ ${i.name} (${i.portionGrams.toInt()}g, ${i.caloriesKcal.toInt()} kcal)',
         )
         .join('\n');
     final double totalPortion = _nutritionResult!.items.fold(

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../services/gamification_service.dart';
 
@@ -100,7 +101,7 @@ class GamifiedBadgesCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('🔥 ', style: TextStyle(fontSize: 13)),
+                            const Text('ðŸ”¥ ', style: TextStyle(fontSize: 13)),
                             Text(
                               '${state.currentStreak} Day Streak',
                               style: const TextStyle(

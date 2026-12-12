@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../services/food_log_service.dart';
@@ -261,7 +262,7 @@ class _FoodLogCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$timeStr • $calories',
+                      '$timeStr â€¢ $calories',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: const Color(0xFF6F6A64),
                         fontWeight: FontWeight.w600,

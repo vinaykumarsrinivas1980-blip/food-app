@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../services/hydration_service.dart';
 
@@ -43,7 +44,7 @@ class WaterTrackerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Water & Hydration Tracker 💧',
+                          'Water & Hydration Tracker ðŸ’§',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: const Color(0xFF111111),
