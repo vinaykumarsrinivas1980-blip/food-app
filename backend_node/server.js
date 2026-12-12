@@ -38,7 +38,7 @@ const envSchema = z.object({
 
 const uploadedFileSchema = z.object({
   path: z.string().min(1),
-  size: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+  size: z.number().int().positive(),
   mimetype: z
     .string()
     .refine((mime) => ALLOWED_IMAGE_MIME_TYPES.has(mime.toLowerCase()), {
@@ -181,6 +181,7 @@ export function createApp({
   fetchImpl = fetch,
   uploadDir = "uploads/",
   env = process.env,
+  maxUploadBytes = MAX_UPLOAD_BYTES,
 } = {}) {
   const parsedEnv = envSchema.parse(env);
   const app = express();
@@ -194,6 +195,7 @@ export function createApp({
     analyzeMealSuccess: 0,
     analyzeMealFallback: 0,
     analyzeMealErrors: 0,
+    unhandledErrors: 0,
   };
 
   if (!fs.existsSync(uploadDir)) {
@@ -220,7 +222,7 @@ export function createApp({
 
   const upload = multer({
     dest: uploadDir,
-    limits: { fileSize: MAX_UPLOAD_BYTES },
+    limits: { fileSize: maxUploadBytes },
   });
 
   const healthPayload = () => ({
@@ -267,7 +269,11 @@ export function createApp({
       return res.status(400).json({ success: false, error: "No image uploaded" });
     }
 
-    const validatedFile = uploadedFileSchema.safeParse(uploadedFile);
+    const validatedFile = uploadedFileSchema
+      .extend({
+        size: z.number().int().positive().max(maxUploadBytes),
+      })
+      .safeParse(uploadedFile);
     if (!validatedFile.success) {
       metrics.analyzeMealErrors += 1;
       if (fs.existsSync(uploadedFile.path)) {
@@ -396,6 +402,49 @@ export function createApp({
         }
       }
     }
+  });
+
+  app.use((req, res) => {
+    res.status(404).json({
+      success: false,
+      error: `Route not found: ${req.method} ${req.path}`,
+    });
+  });
+
+  app.use((err, req, res, _next) => {
+    if (err instanceof multer.MulterError) {
+      metrics.analyzeMealErrors += 1;
+      const status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+      const message =
+        err.code === "LIMIT_FILE_SIZE"
+          ? "Uploaded image exceeds the maximum allowed size."
+          : err.message;
+      logEvent("warn", "multer_upload_rejected", {
+        code: err.code,
+        path: req.path,
+        status,
+      });
+      return res.status(status).json({ success: false, error: message });
+    }
+
+    if (err instanceof SyntaxError && "body" in err) {
+      logEvent("warn", "invalid_json_body", { path: req.path });
+      return res.status(400).json({
+        success: false,
+        error: "Invalid JSON request body.",
+      });
+    }
+
+    metrics.unhandledErrors += 1;
+    logEvent("error", "unhandled_request_error", {
+      method: req.method,
+      path: req.path,
+      error: err?.message || "Unknown error",
+    });
+    return res.status(500).json({
+      success: false,
+      error: "Internal server error.",
+    });
   });
 
   return app;

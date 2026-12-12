@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health/utils/app_logger.dart';
 import 'package:health/utils/error_formatter.dart' as app_errors;
+import 'package:health/utils/error_reporter.dart';
 import 'package:health/utils/security_utils.dart';
 
 void main() {
@@ -87,6 +89,36 @@ void main() {
         app_errors.ErrorFormatter.toUserMessage(Exception('Invalid password')),
         'Invalid password',
       );
+    });
+  });
+
+  group('ErrorReporter', () {
+    tearDown(() {
+      AppLogger.sink = null;
+      ErrorReporter.resetForTesting();
+    });
+
+    test('logs Flutter and platform errors with structured redaction', () {
+      final captured = <String>[];
+      AppLogger.sink = captured.add;
+
+      ErrorReporter.reportFlutterError(
+        FlutterErrorDetails(
+          exception: StateError('Boom key=secret_123'),
+          library: 'widgets library',
+        ),
+        forwardToPresent: false,
+      );
+      final handled = ErrorReporter.reportPlatformError(
+        ArgumentError('Bad AIzaSyDummyKey1234567890123456'),
+        StackTrace.current,
+      );
+
+      expect(handled, isTrue);
+      expect(ErrorReporter.capturedErrorCount, 2);
+      expect(captured, hasLength(2));
+      expect(captured[0], contains('key=[REDACTED]'));
+      expect(captured[1], contains('[REDACTED_KEY]'));
     });
   });
 }

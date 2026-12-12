@@ -13,6 +13,7 @@ async function startTestServer(options = {}) {
     uploadDir,
     env: { LOG_LEVEL: "silent", ...options.env },
     fetchImpl: options.fetchImpl,
+    maxUploadBytes: options.maxUploadBytes,
   });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -246,6 +247,54 @@ test("POST /analyze-meal falls back to Direct Gemini Vision when Roboflow errors
     const metricsRes = await fetch(`${srv.baseUrl}/metrics`);
     const metrics = await metricsRes.json();
     assert.equal(metrics.analyzeMealFallback, 1);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("POST /analyze-meal returns 413 when upload exceeds maxUploadBytes", async () => {
+  const srv = await startTestServer({
+    env: { ROBOFLOW_API_KEY: "rf_test_key" },
+    maxUploadBytes: 16,
+  });
+  try {
+    const form = new FormData();
+    form.append(
+      "image",
+      new Blob([Buffer.alloc(64, 1)], { type: "image/jpeg" }),
+      "large.jpg"
+    );
+    const res = await fetch(`${srv.baseUrl}/analyze-meal`, {
+      method: "POST",
+      body: form,
+    });
+    assert.equal(res.status, 413);
+    const body = await res.json();
+    assert.equal(body.success, false);
+    assert.match(body.error, /exceeds the maximum allowed size/);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("returns structured JSON for malformed JSON bodies and unknown routes", async () => {
+  const srv = await startTestServer({ env: {} });
+  try {
+    const badJsonRes = await fetch(`${srv.baseUrl}/analyze-meal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{bad-json",
+    });
+    assert.equal(badJsonRes.status, 400);
+    const badJsonBody = await badJsonRes.json();
+    assert.equal(badJsonBody.success, false);
+    assert.equal(badJsonBody.error, "Invalid JSON request body.");
+
+    const notFoundRes = await fetch(`${srv.baseUrl}/non-existent`);
+    assert.equal(notFoundRes.status, 404);
+    const notFoundBody = await notFoundRes.json();
+    assert.equal(notFoundBody.success, false);
+    assert.match(notFoundBody.error, /Route not found/);
   } finally {
     await srv.close();
   }

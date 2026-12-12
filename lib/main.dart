@@ -1,10 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'app_routes.dart';
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
 import 'utils/app_logger.dart';
+import 'utils/error_reporter.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
@@ -16,6 +18,7 @@ import 'screens/health_band_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorReporter.install();
   if (DefaultFirebaseOptions.isConfigured) {
     try {
       await Firebase.initializeApp(
